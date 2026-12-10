@@ -4,7 +4,7 @@
 Build your **Telegram bots, websites, Android apps and backend projects** with the ZenoPlayer JSON API.
 
 > **Base URL**
-> `https://zenoplayer.vercel.app/api/public/mb`
+> `https://zenoplayer-theta.vercel.app/api/public/mb`
 >
 > **Method:** GET  ·  **Format:** JSON  ·  **API key:** Not required
 
@@ -15,13 +15,13 @@ Build your **Telegram bots, websites, Android apps and backend projects** with t
 **1. Make your first request**
 
 ```bash
-curl -s "https://zenoplayer.vercel.app/api/public/mb/home"
+curl -s "https://zenoplayer-theta.vercel.app/api/public/mb/home"
 ```
 
 **2. JavaScript / Website**
 
 ```javascript
-const API = "https://zenoplayer.vercel.app/api/public/mb";
+const API = "https://zenoplayer-theta.vercel.app/api/public/mb";
 
 async function getHome() {
   const response = await fetch(API + "/home");
@@ -38,7 +38,7 @@ console.log(data.sections);
 ```python
 import requests
 
-API = "https://zenoplayer.vercel.app/api/public/mb"
+API = "https://zenoplayer-theta.vercel.app/api/public/mb"
 
 def get_home():
     response = requests.get(API + "/home", timeout=20)
@@ -121,7 +121,7 @@ print(data["sections"])
 **GET** `/`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/"
 ```
 
 **Example response**
@@ -141,7 +141,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/"
 Returns the home page sections and their titles.
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/home"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/home"
 ```
 
 **Example response**
@@ -157,7 +157,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/home"
         {
           "name": "Fool Night",
           "poster_url": "https://example.com/poster.webp",
-          "url": "https://zenoplayer.vercel.app/api/public/mb/detail/fool-night-hindi-K5BW6z1cy22",
+          "url": "https://zenoplayer-theta.vercel.app/api/public/mb/detail/fool-night-hindi-K5BW6z1cy22",
           "badge": "Hindi",
           "slug": "fool-night-hindi-K5BW6z1cy22"
         }
@@ -173,7 +173,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/home"
 **GET** `/home/sections`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/home/sections"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/home/sections"
 ```
 
 **Example response**
@@ -196,7 +196,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/home/sections"
 **GET** `/home/banner`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/home/banner"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/home/banner"
 ```
 
 **Example response**
@@ -208,7 +208,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/home/banner"
     {
       "name": "Fool Night",
       "poster_url": "https://example.com/banner.webp",
-      "url": "https://zenoplayer.vercel.app/api/public/mb/detail/fool-night-hindi-K5BW6z1cy22",
+      "url": "https://zenoplayer-theta.vercel.app/api/public/mb/detail/fool-night-hindi-K5BW6z1cy22",
       "badge": "Hindi",
       "slug": "fool-night-hindi-K5BW6z1cy22"
     }
@@ -221,7 +221,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/home/banner"
 **GET** `/home/trending`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/home/trending"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/home/trending"
 ```
 
 **Example response**
@@ -234,7 +234,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/home/trending"
     {
       "name": "Street Fighter",
       "poster_url": "https://example.com/poster.jpg",
-      "url": "https://zenoplayer.vercel.app/api/public/mb/detail/street-fighter-2DhSc6ZNzf1",
+      "url": "https://zenoplayer-theta.vercel.app/api/public/mb/detail/street-fighter-2DhSc6ZNzf1",
       "slug": "street-fighter-2DhSc6ZNzf1",
       "badge": null,
       "year": "2026-10-16"
@@ -249,7 +249,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/home/trending"
 **GET** `/home/hot`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/home/hot"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/home/hot"
 ```
 
 **Example response**
@@ -262,7 +262,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/home/hot"
     {
       "name": "Raj Tilak",
       "poster_url": "https://example.com/poster.jpg",
-      "url": "https://zenoplayer.vercel.app/api/public/mb/detail/raj-tilak-SVN8FpCXC98",
+      "url": "https://zenoplayer-theta.vercel.app/api/public/mb/detail/raj-tilak-SVN8FpCXC98",
       "slug": "raj-tilak-SVN8FpCXC98",
       "badge": null,
       "year": "2024-01-01"
@@ -277,7 +277,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/home/hot"
 **GET** `/home/cinema`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/home/cinema"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/home/cinema"
 ```
 
 **Example response**
@@ -290,7 +290,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/home/cinema"
     {
       "name": "OM Chapter 1: Udhiram - The Blood Wood [Hindi][CAM]",
       "poster_url": "https://example.com/poster.jpg",
-      "url": "https://zenoplayer.vercel.app/api/public/mb/detail/om-chapter-1-udhiram-the-blood-wood-hindi-cam-A6Ogm9H3IQ4",
+      "url": "https://zenoplayer-theta.vercel.app/api/public/mb/detail/om-chapter-1-udhiram-the-blood-wood-hindi-cam-A6Ogm9H3IQ4",
       "slug": "om-chapter-1-udhiram-the-blood-wood-hindi-cam-A6Ogm9H3IQ4",
       "badge": "Hindi",
       "year": "2026-10-16"
@@ -307,7 +307,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/home/cinema"
 Use the exact section name from `/home/sections`. URL-encode spaces and special characters.
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/home/section/%F0%9F%94%A5Trending%20Now"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/home/section/%F0%9F%94%A5Trending%20Now"
 ```
 
 **Example response**
@@ -322,7 +322,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/home/section/%F0%9F%94%A5Trend
         {
           "name": "Street Fighter",
           "slug": "street-fighter-2DhSc6ZNzf1",
-          "url": "https://zenoplayer.vercel.app/api/public/mb/detail/street-fighter-2DhSc6ZNzf1",
+          "url": "https://zenoplayer-theta.vercel.app/api/public/mb/detail/street-fighter-2DhSc6ZNzf1",
           "badge": null,
           "year": "2026-10-16"
         }
@@ -338,7 +338,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/home/section/%F0%9F%94%A5Trend
 **GET** `/tab/movie`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/tab/movie"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/tab/movie"
 ```
 
 **Example response**
@@ -353,7 +353,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/tab/movie"
         {
           "name": "OM Chapter-1 Udhiram: The Blood Wood",
           "poster_url": "https://example.com/poster.jpg",
-          "url": "https://zenoplayer.vercel.app/api/public/mb/detail/om-chapter-1-udhiram-the-blood-wood-hindi-cam-A6Ogm9H3IQ4",
+          "url": "https://zenoplayer-theta.vercel.app/api/public/mb/detail/om-chapter-1-udhiram-the-blood-wood-hindi-cam-A6Ogm9H3IQ4",
           "badge": "Hindi",
           "slug": "om-chapter-1-udhiram-the-blood-wood-hindi-cam-A6Ogm9H3IQ4"
         }
@@ -369,7 +369,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/tab/movie"
 **GET** `/movies`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/movies"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/movies"
 ```
 
 **Example response**
@@ -387,7 +387,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/movies"
           "name": "OM Chapter 1: Udhiram - The Blood Wood [Hindi][CAM]",
           "slug": "om-chapter-1-udhiram-the-blood-wood-hindi-cam-A6Ogm9H3IQ4",
           "poster_url": "https://example.com/poster.jpg",
-          "url": "https://zenoplayer.vercel.app/api/public/mb/detail/om-chapter-1-udhiram-the-blood-wood-hindi-cam-A6Ogm9H3IQ4",
+          "url": "https://zenoplayer-theta.vercel.app/api/public/mb/detail/om-chapter-1-udhiram-the-blood-wood-hindi-cam-A6Ogm9H3IQ4",
           "badge": "Hindi",
           "rating": "6.1",
           "year": "2026-10-16"
@@ -403,7 +403,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/movies"
 **GET** `/movies/sections`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/movies/sections"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/movies/sections"
 ```
 
 **Example response**
@@ -426,7 +426,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/movies/sections"
 **GET** `/movies/section/{name}`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/movies/section/%F0%9F%94%A5%20Hottest%20Movies"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/movies/section/%F0%9F%94%A5%20Hottest%20Movies"
 ```
 
 **Example response**
@@ -457,7 +457,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/movies/section/%F0%9F%94%A5%20
 **GET** `/tv-series`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/tv-series"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/tv-series"
 ```
 
 **Example response**
@@ -475,7 +475,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/tv-series"
           "name": "The Remarried Empress [Hindi]",
           "slug": "the-remarried-empress-hindi-UWTMPFBO982",
           "poster_url": "https://example.com/poster.jpg",
-          "url": "https://zenoplayer.vercel.app/api/public/mb/detail/the-remarried-empress-hindi-UWTMPFBO982",
+          "url": "https://zenoplayer-theta.vercel.app/api/public/mb/detail/the-remarried-empress-hindi-UWTMPFBO982",
           "badge": "Hindi",
           "rating": "7.2",
           "year": "2026-01-01"
@@ -491,7 +491,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/tv-series"
 **GET** `/tv-series/sections`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/tv-series/sections"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/tv-series/sections"
 ```
 
 **Example response**
@@ -514,7 +514,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/tv-series/sections"
 **GET** `/tv-series/section/{name}`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/tv-series/section/%F0%9F%94%A5%20Hot%20TV%20Series"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/tv-series/section/%F0%9F%94%A5%20Hot%20TV%20Series"
 ```
 
 **Example response**
@@ -545,7 +545,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/tv-series/section/%F0%9F%94%A5
 **GET** `/animation`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/animation"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/animation"
 ```
 
 **Example response**
@@ -563,7 +563,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/animation"
           "name": "Overgeared [Hindi]",
           "slug": "overgeared-hindi-IUfYcwEsR4a",
           "poster_url": "https://example.com/poster.jpg",
-          "url": "https://zenoplayer.vercel.app/api/public/mb/detail/overgeared-hindi-IUfYcwEsR4a",
+          "url": "https://zenoplayer-theta.vercel.app/api/public/mb/detail/overgeared-hindi-IUfYcwEsR4a",
           "badge": "Hindi",
           "rating": "7.9",
           "year": "2026-09-27"
@@ -579,7 +579,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/animation"
 **GET** `/animation/sections`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/animation/sections"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/animation/sections"
 ```
 
 **Example response**
@@ -612,7 +612,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/animation/sections"
 **GET** `/animation/section/{name}`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/animation/section/%E2%9C%A8%20Popular%20Animation"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/animation/section/%E2%9C%A8%20Popular%20Animation"
 ```
 
 **Example response**
@@ -643,7 +643,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/animation/section/%E2%9C%A8%20
 **GET** `/anime`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/anime"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/anime"
 ```
 
 **Example response**
@@ -670,7 +670,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/anime"
 **GET** `/curated-anime`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/curated-anime"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/curated-anime"
 ```
 
 **Example response**
@@ -688,7 +688,7 @@ An empty array means no curated sections are currently available. When populated
 **GET** `/ranking`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/ranking"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/ranking"
 ```
 
 **Live check result**
@@ -705,7 +705,7 @@ content-type: text/html
 **GET** `/ranking/sections`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/ranking/sections"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/ranking/sections"
 ```
 
 **Live check result**
@@ -722,7 +722,7 @@ content-type: text/html
 **GET** `/ranking/section/{name}`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/ranking/section/Top%20Rated"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/ranking/section/Top%20Rated"
 ```
 
 **Live check result**
@@ -743,7 +743,7 @@ content-type: text/html
 | `q` | Yes | Search text |
 
 ```bash
-curl -G "https://zenoplayer.vercel.app/api/public/mb/search" \
+curl -G "https://zenoplayer-theta.vercel.app/api/public/mb/search" \
   --data-urlencode "q=solo leveling"
 ```
 
@@ -757,7 +757,7 @@ curl -G "https://zenoplayer.vercel.app/api/public/mb/search" \
     {
       "name": "Solo Leveling: ReAwakening [CAM] [English]",
       "poster_url": "https://example.com/poster.jpg",
-      "url": "https://zenoplayer.vercel.app/api/public/mb/detail/solo-leveling-reawakening-cam-english-QiY3qlGxZZ4",
+      "url": "https://zenoplayer-theta.vercel.app/api/public/mb/detail/solo-leveling-reawakening-cam-english-QiY3qlGxZZ4",
       "slug": "solo-leveling-reawakening-cam-english-QiY3qlGxZZ4",
       "badge": "English"
     }
@@ -774,7 +774,7 @@ curl -G "https://zenoplayer.vercel.app/api/public/mb/search" \
 | `q` | Yes | Partial title text |
 
 ```bash
-curl -G "https://zenoplayer.vercel.app/api/public/mb/search/suggest" \
+curl -G "https://zenoplayer-theta.vercel.app/api/public/mb/search/suggest" \
   --data-urlencode "q=solo"
 ```
 
@@ -798,7 +798,7 @@ curl -G "https://zenoplayer.vercel.app/api/public/mb/search/suggest" \
 Use the `slug` from a search or catalogue response.
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/detail/the-remarried-empress-hindi-UWTMPFBO982"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/detail/the-remarried-empress-hindi-UWTMPFBO982"
 ```
 
 **Example response**
@@ -857,7 +857,7 @@ curl "https://zenoplayer.vercel.app/api/public/mb/detail/the-remarried-empress-h
 **GET** `/episodes/{slug}`
 
 ```bash
-curl "https://zenoplayer.vercel.app/api/public/mb/episodes/the-remarried-empress-hindi-UWTMPFBO982"
+curl "https://zenoplayer-theta.vercel.app/api/public/mb/episodes/the-remarried-empress-hindi-UWTMPFBO982"
 ```
 
 **Example response**
@@ -876,8 +876,8 @@ curl "https://zenoplayer.vercel.app/api/public/mb/episodes/the-remarried-empress
           "name": "Episode 1",
           "ep": 1,
           "se": 1,
-          "watch_url": "https://zenoplayer.vercel.app/api/public/mb/watch/1789038705722774000?detail_path=the-remarried-empress-hindi-UWTMPFBO982&se=1&ep=1&resolution=480",
-          "download_url": "https://zenoplayer.vercel.app/api/public/mb/download/1789038705722774000?detail_path=the-remarried-empress-hindi-UWTMPFBO982&se=1&ep=1&resolution=480"
+          "watch_url": "https://zenoplayer-theta.vercel.app/api/public/mb/watch/1789038705722774000?detail_path=the-remarried-empress-hindi-UWTMPFBO982&se=1&ep=1&resolution=480",
+          "download_url": "https://zenoplayer-theta.vercel.app/api/public/mb/download/1789038705722774000?detail_path=the-remarried-empress-hindi-UWTMPFBO982&se=1&ep=1&resolution=480"
         }
       ]
     }
@@ -904,7 +904,7 @@ For a movie with no episodes, the API may return:
 ```python
 import requests
 
-API = "https://zenoplayer.vercel.app/api/public/mb"
+API = "https://zenoplayer-theta.vercel.app/api/public/mb"
 
 def search_titles(query):
     response = requests.get(
@@ -931,7 +931,7 @@ for result in search_titles("solo leveling"):
 ## Website / JavaScript
 
 ```javascript
-const API = "https://zenoplayer.vercel.app/api/public/mb";
+const API = "https://zenoplayer-theta.vercel.app/api/public/mb";
 
 async function searchTitles(query) {
   const url = new URL(API + "/search");
@@ -955,7 +955,7 @@ searchTitles("solo leveling").then(data => {
 ## Android / Kotlin
 
 ```kotlin
-val url = "https://zenoplayer.vercel.app/api/public/mb/search?q=solo%20leveling"
+val url = "https://zenoplayer-theta.vercel.app/api/public/mb/search?q=solo%20leveling"
 // Send a GET request with your HTTP client.
 // Parse the JSON response using your preferred JSON library.
 ```

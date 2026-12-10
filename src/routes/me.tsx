@@ -18,6 +18,8 @@ function Page() {
   const [watched, setWatched] = useState<WatchProgress[]>([]);
   const [session, setSession] = useState<Session>({ mode: "guest", name: "Guest" });
   const [apiOpen, setApiOpen] = useState(false);
+  const apiBase = typeof window === "undefined" ? "/api/public/mb" : `${window.location.origin}/api/public/mb`;
+  const searchExample = `${apiBase}/search?q=Blue%20Box`;
 
   useEffect(() => {
     setHist(history.list());
@@ -122,8 +124,8 @@ function Page() {
             <p className="mb-3 text-sm text-muted-foreground">Use these endpoints in your bot, website or app. No API key is currently required. Requests are read-only catalogue/stream requests.</p>
             <div className="mb-4 rounded-xl border border-border bg-muted/40 p-3">
               <p className="mb-1 text-xs font-semibold text-muted-foreground">BASE URL</p>
-              <code className="break-all text-sm">https://zenoplayer.vercel.app/api/public/mb</code>
-              <button className="mt-2 flex items-center gap-1 text-xs text-primary" onClick={() => navigator.clipboard?.writeText("https://zenoplayer.vercel.app/api/public/mb")}><Copy className="h-3.5 w-3.5" /> Copy base URL</button>
+              <code className="break-all text-sm">{apiBase}</code>
+              <button className="mt-2 flex items-center gap-1 text-xs text-primary" onClick={() => navigator.clipboard?.writeText(apiBase)}><Copy className="h-3.5 w-3.5" /> Copy base URL</button>
             </div>
             <div className="mb-4 rounded-xl border border-border p-3">
               <p className="mb-2 font-bold">Endpoints</p>
@@ -136,8 +138,8 @@ function Page() {
             </div>
             <div className="mb-4 rounded-xl border border-border p-3">
               <p className="mb-1 font-bold">Example</p>
-              <code className="block break-all text-xs">https://zenoplayer.vercel.app/api/public/mb/search?q=Blue%20Box</code>
-              <button className="mt-2 flex items-center gap-1 text-xs text-primary" onClick={() => navigator.clipboard?.writeText("https://zenoplayer.vercel.app/api/public/mb/search?q=Blue%20Box")}><Copy className="h-3.5 w-3.5" /> Copy example</button>
+              <code className="block break-all text-xs">{searchExample}</code>
+              <button className="mt-2 flex items-center gap-1 text-xs text-primary" onClick={() => navigator.clipboard?.writeText(searchExample)}><Copy className="h-3.5 w-3.5" /> Copy example</button>
             </div>
             <p className="text-xs text-muted-foreground">When a custom domain is connected, the same API path will work on it too (for example, your custom domain + /api/public/mb). Please use reasonable request rates; endpoint availability may change.</p>
           </section>
