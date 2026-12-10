@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import { ArrowUpRight, Play } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { get, RateLimitError, type Section } from "@/lib/api";
 import { Header } from "@/components/Header";
 import { Row } from "@/components/Poster";
@@ -57,7 +57,7 @@ function Home() {
         const collectionData = animeCollections(home.sections, trending);
         const liveAnimation = animation.sections.flatMap((section) => section.movies).length ? animation.sections : [];
         const seen = new Set<string>();
-        const shelves = [...collectionData.sections, ...liveAnimation, ...top, ...collectionData.sections].filter((section) => {
+        const shelves = [...collectionData, ...liveAnimation, ...top].filter((section) => {
           if (seen.has(section.section)) return false;
           seen.add(section.section);
           return section.movies.length > 0;
@@ -78,13 +78,18 @@ function Home() {
   const ownBanner = data?.sections.find((section) => section.section === "Banner")?.movies ?? [];
   const banner = getTab(tab).match ? rest[0]?.movies.slice(0, 8) ?? [] : ownBanner;
   const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const touchStartX = useRef<number | null>(null);
   useEffect(() => {
-    if (!banner.length) return;
-    const timer = setInterval(() => setIndex((current) => (current + 1) % banner.length), 7000);
+    if (banner.length < 2 || paused) return;
+    const timer = setInterval(() => setIndex((current) => (current + 1) % banner.length), 6000);
     return () => clearInterval(timer);
-  }, [banner.length]);
-  useEffect(() => setIndex(0), [tab]);
+  }, [banner.length, paused]);
+  useEffect(() => { setIndex(0); setPaused(false); }, [tab]);
   const hero = banner[index] ?? banner[0];
+  const moveSlide = (direction: number) => {
+    if (banner.length > 1) setIndex((current) => (current + direction + banner.length) % banner.length);
+  };
 
   return (
     <div className="app-page">
@@ -99,19 +104,44 @@ function Home() {
         )}
 
         {hero && (
-          <section className="spotlight-card mt-7" aria-label="Featured title">
-            <div className="spotlight-copy">
-              <p className="page-kicker">{tab === "anime" ? "ANIME SPOTLIGHT" : "TODAY'S SPOTLIGHT"}</p>
-              <h2>{tab === "anime" ? "Your next anime obsession" : "Find your next favorite"}</h2>
-              <p className="line-clamp-1">{hero.name}{hero.badge ? ` · ${hero.badge}` : ""}</p>
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <Link to="/title/$slug" params={{ slug: hero.slug }} className="btn-primary px-4 py-2 text-xs">Explore title <Play className="h-3.5 w-3.5 fill-current" /></Link>
-                {banner.length > 1 && <button onClick={() => setIndex((current) => (current + 1) % banner.length)} className="btn-ghost px-3 py-2 text-xs">Next pick <ArrowUpRight className="h-3.5 w-3.5" /></button>}
+          <section
+            className="spotlight-carousel mt-5"
+            role="region"
+            aria-label="Today's spotlight carousel"
+            aria-roledescription="carousel"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            onFocusCapture={() => setPaused(true)}
+            onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false); }}
+            onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }}
+            onTouchEnd={(event) => {
+              const start = touchStartX.current;
+              const end = event.changedTouches[0]?.clientX;
+              if (start !== null && end !== undefined && Math.abs(end - start) > 40) moveSlide(end < start ? 1 : -1);
+              touchStartX.current = null;
+            }}
+          >
+            <div key={hero.slug} className="spotlight-slide" aria-live="polite">
+              <img className="spotlight-backdrop" src={hero.poster_url} alt="" aria-hidden="true" />
+              <div className="spotlight-shade" />
+              <div className="spotlight-content">
+                <p className="spotlight-kicker">{tab === "anime" ? "ANIME SPOTLIGHT" : "TODAY'S SPOTLIGHT"}{hero.badge ? ` · ${hero.badge}` : ""}</p>
+                <h1>{hero.name}</h1>
+                <p className="spotlight-description">A featured pick, ready when you are.</p>
+                <Link to="/title/$slug" params={{ slug: hero.slug }} className="btn-primary spotlight-cta">Explore title <Play className="h-4 w-4 fill-current" /></Link>
               </div>
+              <img className="spotlight-poster" src={hero.poster_url} alt={hero.name} />
+              {banner.length > 1 && (
+                <div className="spotlight-controls" aria-label="Spotlight controls">
+                  <button type="button" className="spotlight-arrow" onClick={() => moveSlide(-1)} aria-label="Previous spotlight"><ChevronLeft className="h-4 w-4" /></button>
+                  <div className="spotlight-dots" role="group" aria-label="Choose a spotlight">
+                    {banner.map((item, slide) => <button key={item.slug} type="button" className={slide === index ? "spotlight-dot is-active" : "spotlight-dot"} onClick={() => setIndex(slide)} aria-label={`Show slide ${slide + 1}: ${item.name}`} aria-current={slide === index ? "true" : undefined} />)}
+                  </div>
+                  <span className="spotlight-count">{String(index + 1).padStart(2, "0")} / {String(banner.length).padStart(2, "0")}</span>
+                  <button type="button" className="spotlight-arrow" onClick={() => moveSlide(1)} aria-label="Next spotlight"><ChevronRight className="h-4 w-4" /></button>
+                </div>
+              )}
             </div>
-            <Link to="/title/$slug" params={{ slug: hero.slug }} className="spotlight-image" aria-label={`Explore ${hero.name}`}>
-              <img src={hero.poster_url} alt={hero.name} loading="lazy" />
-            </Link>
           </section>
         )}
 

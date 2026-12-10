@@ -34,14 +34,14 @@ export function TrackerOverview() {
   const activeDays = week.filter((day) => day.count > 0).length;
   const displayItems = saved.length ? saved.slice(0, 3) : recent.slice(0, 3);
   return (
-    <section className="tracker-dashboard" aria-label="Anime tracking overview">
+    <section className="tracker-dashboard" aria-label="Private library overview">
       <div className="tracker-profile-card">
         <div className="tracker-profile-main">
           <div className="tracker-avatar" aria-hidden="true"><Sparkles className="h-7 w-7" /></div>
           <div className="tracker-profile-copy">
-            <p className="tracker-eyebrow">YOUR PRIVATE WATCHSPACE</p>
-            <h1>Your screen, your story.</h1>
-            <p>Your list and watch progress stay on this device.</p>
+            <p className="tracker-eyebrow">LOCAL LIBRARY</p>
+            <h1>Your library</h1>
+            <p>Watchlist and progress saved on this device.</p>
           </div>
           <Link to="/me" className="tracker-profile-link">My library <ArrowUpRight className="h-4 w-4" /></Link>
         </div>
@@ -56,7 +56,7 @@ export function TrackerOverview() {
         <div className="tracker-week-header">
           <div>
             <p className="tracker-eyebrow">YOUR ACTIVITY</p>
-            <h2>Tracking this week</h2>
+            <h2>Your last 7 days</h2>
           </div>
           <span className="week-pill">{activeDays} {activeDays === 1 ? "DAY" : "DAYS"} ACTIVE</span>
         </div>
@@ -69,7 +69,7 @@ export function TrackerOverview() {
             </div>
           ))}
         </div>
-        <p className="tracker-week-note">Activity is based on the episode progress saved on this device.</p>
+        <p className="tracker-week-note">Watch activity · Saved on this device</p>
       </section>
 
       <section className="tracker-list-section">
