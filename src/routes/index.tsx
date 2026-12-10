@@ -6,7 +6,6 @@ import { get, RateLimitError, type Section } from "@/lib/api";
 import { Header } from "@/components/Header";
 import { Row } from "@/components/Poster";
 import { BottomNav } from "@/components/BottomNav";
-import { TrackerOverview } from "@/components/TrackerOverview";
 import { getTab, sectionsForTab } from "@/lib/tabs";
 import { animeCollections, uniqueItems } from "@/lib/recommendations";
 import { CommunityAnimeShelf } from "@/components/CommunityAnimeShelf";
@@ -144,8 +143,6 @@ function Home() {
             </div>
           </section>
         )}
-
-        <TrackerOverview />
 
         <CommunityAnimeShelf enabled={tab === "anime"} />
 
