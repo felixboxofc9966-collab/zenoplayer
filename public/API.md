@@ -1,7 +1,7 @@
-# ZenoPlayer API
+# Felix Movies API
 ### Public API • Developer Reference
 
-Build your **Telegram bots, websites, Android apps and backend projects** with the ZenoPlayer JSON API.
+Build your **Telegram bots, websites, Android apps and backend projects** with the Felix Movies JSON API.
 
 > **Base URL**
 > `https://zenoplayer-theta.vercel.app/api/public/mb`
@@ -129,8 +129,8 @@ curl "https://zenoplayer-theta.vercel.app/api/public/mb/"
 ```json
 {
   "ok": true,
-  "service": "ZenoPlayer API",
-  "message": "ZenoPlayer public API is operational."
+  "service": "Felix Movies API",
+  "message": "Felix Movies public API is operational."
 }
 ```
 
@@ -1015,4 +1015,4 @@ val url = "https://zenoplayer-theta.vercel.app/api/public/mb/search?q=solo%20lev
 
 ---
 
-**ZenoPlayer API** · Developer Reference
+**Felix Movies API** · Developer Reference

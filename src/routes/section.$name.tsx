@@ -11,7 +11,7 @@ async function optional<T>(path: string, fallback: T): Promise<T> {
 }
 
 export const Route = createFileRoute("/section/$name")({
-  head: () => ({ meta: [{ title: "Anime collection — ZenoPlayer" }, { name: "description", content: "Explore a curated collection of anime and titles on ZenoPlayer." }] }),
+  head: () => ({ meta: [{ title: "Anime collection — Felix Movies" }, { name: "description", content: "Explore a curated collection of anime and titles on Felix Movies." }] }),
   component: Page,
 });
 

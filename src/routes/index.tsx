@@ -19,10 +19,10 @@ export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>): { tab?: string } => (typeof search["tab"] === "string" ? { tab: search["tab"] } : {}),
   head: () => ({
     meta: [
-      { title: "ZenoPlayer — Your Anime Tracker" },
-      { name: "description", content: "Track your anime and discover your next favorite series on ZenoPlayer." },
-      { property: "og:title", content: "ZenoPlayer — Your Anime Tracker" },
-      { property: "og:description", content: "Track episodes, keep your list, and find your next anime." },
+      { title: "Felix Movies — Movies, series & anime" },
+      { name: "description", content: "Discover your next favorite movie, series, or anime on Felix Movies." },
+      { property: "og:title", content: "Felix Movies — Movies, series & anime" },
+      { property: "og:description", content: "Explore a premium library of movies, series, and anime." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -90,8 +90,6 @@ function Home() {
     <div className="app-page">
       <Header tabs active={tab} />
       <main className="app-content">
-        <TrackerOverview />
-
         {isLoading && <div className="route-panel mt-6 animate-pulse text-sm text-muted-foreground">Loading your next favorites…</div>}
         {error && !data && (
           <div className="route-panel mt-6 text-center">
@@ -116,6 +114,8 @@ function Home() {
             </Link>
           </section>
         )}
+
+        <TrackerOverview />
 
         <CommunityAnimeShelf enabled={tab === "anime"} />
 

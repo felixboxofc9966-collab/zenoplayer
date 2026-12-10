@@ -144,19 +144,19 @@ async function handle({ request }: { request: Request }) {
     ? await proxyProviderAsset(request, url)
     : await worker.fetch(target);
 
-  // Give the public root status response consistent ZenoPlayer API branding.
+  // Give the public root status response consistent Felix Movies API branding.
   if (path === "/" && res.ok && (res.headers.get("content-type") || "").includes("json")) {
     try {
       const statusPayload = await res.clone().json();
       const brandedPayload = {
         ok: true,
-        service: "ZenoPlayer API",
-        message: "ZenoPlayer public API is operational.",
+        service: "Felix Movies API",
+        message: "Felix Movies public API is operational.",
         ...statusPayload,
       };
       // Keep the public service name from the upstream response from overriding branding.
-      brandedPayload.service = "ZenoPlayer API";
-      brandedPayload.message = "ZenoPlayer public API is operational.";
+      brandedPayload.service = "Felix Movies API";
+      brandedPayload.message = "Felix Movies public API is operational.";
       res = new Response(JSON.stringify(brandedPayload), {
         status: res.status,
         statusText: res.statusText,
@@ -196,7 +196,7 @@ async function handle({ request }: { request: Request }) {
     } catch { /* Keep original episode metadata if link generation fails. */ }
   }
 
-  // Rewrite every absolute URL in JSON payloads so API consumers only see ZenoPlayer links.
+  // Rewrite every absolute URL in JSON payloads so API consumers only see Felix Movies links.
   if (request.method !== "HEAD" && (res.headers.get("content-type") || "").includes("json")) {
     try {
       const payload = await res.clone().json();

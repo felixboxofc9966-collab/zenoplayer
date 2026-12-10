@@ -1,14 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowRight, Bookmark, Clock, FolderDown, Play, UserRound, Code2, Copy, X } from "lucide-react";
+import { ArrowRight, Bookmark, Clock, FolderDown, Play, Code2, Copy, X } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
 import { Header } from "@/components/Header";
 import { history, myList, type Saved } from "@/lib/library";
-import { readSession, type Session } from "@/lib/auth";
 import { stablePlaybackTitle, watchProgress, type WatchProgress } from "@/lib/playback";
 
 export const Route = createFileRoute("/me")({
-  head: () => ({ meta: [{ title: "My List — ZenoPlayer" }, { name: "description", content: "Your anime list, watch history, and episode tracker on ZenoPlayer." }] }),
+  head: () => ({ meta: [{ title: "My Library — Felix Movies" }, { name: "description", content: "Your watchlist, watch history, and progress on Felix Movies." }] }),
   component: Page,
 });
 
@@ -16,7 +15,6 @@ function Page() {
   const [hist, setHist] = useState<Saved[]>([]);
   const [savedList, setSavedList] = useState<Saved[]>([]);
   const [watched, setWatched] = useState<WatchProgress[]>([]);
-  const [session, setSession] = useState<Session>({ mode: "guest", name: "Guest" });
   const [apiOpen, setApiOpen] = useState(false);
   const apiBase = typeof window === "undefined" ? "/api/public/mb" : `${window.location.origin}/api/public/mb`;
   const searchExample = `${apiBase}/search?q=Blue%20Box`;
@@ -25,7 +23,6 @@ function Page() {
     setHist(history.list());
     setSavedList(myList.list());
     setWatched(watchProgress());
-    setSession(readSession());
   }, []);
 
   const trackedEpisodes = watched.length;
@@ -39,24 +36,16 @@ function Page() {
       <main className="app-content space-y-4">
         <section className="profile-route-hero">
           <div className="profile-route-top">
-            <div className="tracker-avatar"><UserRound className="h-7 w-7" /></div>
+            <div className="tracker-avatar"><Bookmark className="h-7 w-7" /></div>
             <div>
-              <p className="page-kicker">YOUR TRACKER</p>
-              <h1 className="profile-route-name">{session.name}</h1>
-              <span className="profile-session-badge">{session.mode === "guest" ? "GUEST PROFILE" : session.email ?? "ACCOUNT"}</span>
+              <p className="page-kicker">YOUR PRIVATE COLLECTION</p>
+              <h1 className="profile-route-name">My Library</h1>
+              <span className="profile-session-badge">SAVED ON THIS DEVICE</span>
             </div>
             <button type="button" onClick={() => setApiOpen(true)} className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-semibold text-primary"><Code2 className="h-4 w-4" /> API</button>
-            <Link to="/login" className="btn-primary px-4 py-2 text-xs">{session.mode === "guest" ? "Connect" : "Switch"}</Link>
           </div>
-          <p className="profile-route-note">{session.mode === "guest" ? "Your list and watch progress are saved locally on this device." : "Your anime tracker is ready whenever you are."}</p>
+          <p className="profile-route-note">No account needed. Your watchlist and playback progress stay in this browser.</p>
         </section>
-
-        {session.mode === "guest" && (
-          <Link to="/login" className="route-panel flex items-center gap-3 border-primary/20 bg-primary/5">
-            <div className="min-w-0 flex-1"><p className="font-bold">Keep your tracker connected</p><p className="mt-1 text-xs text-muted-foreground">Create an account to keep your list together on this device.</p></div>
-            <ArrowRight className="h-5 w-5 shrink-0 text-primary" />
-          </Link>
-        )}
 
         <div className="route-stat-grid">
           <div className="route-stat-card"><strong>{savedList.length}</strong><span>On your list</span></div>
@@ -67,7 +56,7 @@ function Page() {
         <section className="route-panel">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div><p className="page-kicker">YOUR COLLECTION</p><h2 className="font-display text-xl font-extrabold">My List <span className="text-sm text-muted-foreground">{savedList.length}</span></h2></div>
-            <Link to="/anime-library" className="section-link">Add anime <ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/anime-library" className="section-link">Add titles <ArrowRight className="h-4 w-4" /></Link>
           </div>
           {savedList.length ? (
             <div className="profile-anime-grid">
@@ -79,7 +68,7 @@ function Page() {
               ))}
             </div>
           ) : (
-            <div className="empty-state"><Bookmark className="h-7 w-7" /><p className="font-bold text-foreground">Your list is empty</p><p className="text-xs">Open any title and tap “Add to list” to track it here.</p><Link to="/anime-library" className="btn-primary mt-1 px-4 py-2 text-xs">Browse anime</Link></div>
+            <div className="empty-state"><Bookmark className="h-7 w-7" /><p className="font-bold text-foreground">Your list is empty</p><p className="text-xs">Open any title and tap “Add to list” to track it here.</p><Link to="/anime-library" className="btn-primary mt-1 px-4 py-2 text-xs">Browse titles</Link></div>
           )}
         </section>
 
@@ -118,7 +107,7 @@ function Page() {
         <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70 p-3 sm:items-center" onClick={() => setApiOpen(false)}>
           <section className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-background p-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between">
-              <div><p className="page-kicker">DEVELOPER ACCESS</p><h2 className="text-xl font-extrabold">ZenoPlayer API</h2></div>
+              <div><p className="page-kicker">DEVELOPER ACCESS</p><h2 className="text-xl font-extrabold">Felix Movies API</h2></div>
               <button onClick={() => setApiOpen(false)} className="rounded-full p-2 text-muted-foreground" aria-label="Close"><X className="h-5 w-5" /></button>
             </div>
             <p className="mb-3 text-sm text-muted-foreground">Use these endpoints in your bot, website or app. No API key is currently required. Requests are read-only catalogue/stream requests.</p>

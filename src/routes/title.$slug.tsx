@@ -23,10 +23,10 @@ type Episodes = { subject_id: string; total_seasons: number; seasons: { season: 
 export const Route = createFileRoute("/title/$slug")({
   head: () => ({
     meta: [
-      { title: "Watch — ZenoPlayer" },
-      { name: "description", content: "Watch this title in HD on ZenoPlayer." },
-      { property: "og:title", content: "Watch on ZenoPlayer" },
-      { property: "og:description", content: "Watch this title in HD on ZenoPlayer." },
+      { title: "Watch — Felix Movies" },
+      { name: "description", content: "Watch this title in HD on Felix Movies." },
+      { property: "og:title", content: "Watch on Felix Movies" },
+      { property: "og:description", content: "Watch this title in HD on Felix Movies." },
     ],
   }),
   component: TitlePage,

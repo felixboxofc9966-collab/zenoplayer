@@ -9,11 +9,11 @@ import { get, type Section } from "@/lib/api";
 import { downloads, type Saved } from "@/lib/library";
 
 export const Route = createFileRoute("/downloads")({
-  head: () => ({ meta: [{ title: "Downloads — ZenoPlayer" }, { name: "description", content: "Your saved downloads and anime recommendations on ZenoPlayer." }] }),
+  head: () => ({ meta: [{ title: "Downloads — Felix Movies" }, { name: "description", content: "Your saved downloads and recommendations on Felix Movies." }] }),
   component: Page,
 });
 
-const TABS = ["ZenoPlayer", "Local files", "Received"];
+const TABS = ["Saved", "Local files", "Received"];
 
 function Page() {
   const [tab, setTab] = useState(0);

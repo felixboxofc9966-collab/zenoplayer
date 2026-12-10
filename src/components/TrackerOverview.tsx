@@ -2,34 +2,28 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Play, Sparkles } from "lucide-react";
 import { history, myList, type Saved } from "@/lib/library";
-import { readSession } from "@/lib/auth";
 import { stablePlaybackTitle, watchProgress, type WatchProgress } from "@/lib/playback";
 
 type Snapshot = {
-  name: string;
-  isGuest: boolean;
   saved: Saved[];
   recent: Saved[];
   progress: WatchProgress[];
 };
 
-const initialSnapshot: Snapshot = { name: "Anime fan", isGuest: true, saved: [], recent: [], progress: [] };
+const initialSnapshot: Snapshot = { saved: [], recent: [], progress: [] };
 
 export function TrackerOverview() {
   const [snapshot, setSnapshot] = useState(initialSnapshot);
 
   useEffect(() => {
-    const session = readSession();
     setSnapshot({
-      name: session.name || "Anime fan",
-      isGuest: session.mode === "guest",
       saved: myList.list(),
       recent: history.list(),
       progress: watchProgress(),
     });
   }, []);
 
-  const { name, isGuest, saved, recent, progress } = snapshot;
+  const { saved, recent, progress } = snapshot;
   const week = Array.from({ length: 7 }, (_, index) => {
     const date = new Date();
     date.setHours(0, 0, 0, 0);
@@ -39,19 +33,17 @@ export function TrackerOverview() {
   });
   const activeDays = week.filter((day) => day.count > 0).length;
   const displayItems = saved.length ? saved.slice(0, 3) : recent.slice(0, 3);
-  const firstName = name.trim().split(/\s+/)[0] || "Anime fan";
-
   return (
     <section className="tracker-dashboard" aria-label="Anime tracking overview">
       <div className="tracker-profile-card">
         <div className="tracker-profile-main">
           <div className="tracker-avatar" aria-hidden="true"><Sparkles className="h-7 w-7" /></div>
           <div className="tracker-profile-copy">
-            <p className="tracker-eyebrow">YOUR ANIME TRACKER</p>
-            <h1>Hey, {firstName}</h1>
-            <p>{isGuest ? "Your watch data stays on this device." : "Pick up right where you left off."}</p>
+            <p className="tracker-eyebrow">YOUR PRIVATE WATCHSPACE</p>
+            <h1>Your screen, your story.</h1>
+            <p>Your list and watch progress stay on this device.</p>
           </div>
-          <Link to="/me" className="tracker-profile-link">Profile <ArrowUpRight className="h-4 w-4" /></Link>
+          <Link to="/me" className="tracker-profile-link">My library <ArrowUpRight className="h-4 w-4" /></Link>
         </div>
         <div className="tracker-stats">
           <div className="tracker-stat"><strong>{saved.length}</strong><span>On your list</span></div>

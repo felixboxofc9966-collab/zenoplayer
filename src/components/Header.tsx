@@ -1,24 +1,16 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { get } from "@/lib/api";
-import { readSession } from "@/lib/auth";
-import { MessageCircle, Search, UserRound } from "lucide-react";
+import { Bookmark, MessageCircle, Search } from "lucide-react";
 import { TABS } from "@/lib/tabs";
 
 export function Header({ tabs = false, active = "trending", initialQuery = "" }: { tabs?: boolean; active?: string; initialQuery?: string }) {
   const [q, setQ] = useState(initialQuery);
-  const [name, setName] = useState("Z");
   const nav = useNavigate();
   const [sug, setSug] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
 
-  useEffect(() => {
-    const session = readSession();
-    setName(session.name?.trim().charAt(0).toUpperCase() || "Z");
-  }, []);
-
   useEffect(() => setQ(initialQuery), [initialQuery]);
-
   useEffect(() => {
     const term = q.trim();
     if (term.length < 2) { setSug([]); return; }
@@ -39,17 +31,14 @@ export function Header({ tabs = false, active = "trending", initialQuery = "" }:
   return (
     <header className="app-header">
       <div className="app-header-inner">
-        <Link to="/" search={{ tab: "trending" }} aria-label="ZenoPlayer home" className="brand-link">
-          <span className="brand-symbol" aria-hidden="true">Z</span>
-          <span className="brand-wordmark">Zeno<span>Player</span></span>
+        <Link to="/" search={{ tab: "trending" }} aria-label="Felix Movies home" className="brand-link">
+          <img className="brand-symbol" src="/felix-movies-logo.jpg" alt="" />
+          <span className="brand-wordmark">Felix <span>Movies</span></span>
         </Link>
         <form
           className="header-search"
           role="search"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (q.trim()) go(q.trim());
-          }}
+          onSubmit={(event) => { event.preventDefault(); if (q.trim()) go(q.trim()); }}
         >
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <input
@@ -57,8 +46,8 @@ export function Header({ tabs = false, active = "trending", initialQuery = "" }:
             onChange={(event) => { setQ(event.target.value); setOpen(true); }}
             onFocus={() => setOpen(true)}
             onBlur={() => setTimeout(() => setOpen(false), 150)}
-            placeholder="Search anime..."
-            aria-label="Search anime and titles"
+            placeholder="Search movies, series & anime"
+            aria-label="Search movies, series, and anime"
           />
           <button type="submit" className="header-search-submit" aria-label="Submit search"><Search className="h-4 w-4" /></button>
           {open && sug.length > 0 && (
@@ -73,8 +62,8 @@ export function Header({ tabs = false, active = "trending", initialQuery = "" }:
             </ul>
           )}
         </form>
-        <Link to="/anime-library" className="header-action" aria-label="Community anime list"><MessageCircle className="h-4 w-4" /></Link>
-        <Link to="/me" className="header-action header-user" aria-label="My profile">{name || <UserRound className="h-4 w-4" />}</Link>
+        <Link to="/anime-library" className="header-action" aria-label="Community picks"><MessageCircle className="h-4 w-4" /></Link>
+        <Link to="/me" className="header-action" aria-label="My library"><Bookmark className="h-4 w-4" /></Link>
       </div>
       {tabs && (
         <nav className="header-tabs" aria-label="Browse categories">

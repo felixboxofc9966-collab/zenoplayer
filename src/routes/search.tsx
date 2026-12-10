@@ -8,7 +8,7 @@ import { BottomNav } from "@/components/BottomNav";
 
 export const Route = createFileRoute("/search")({
   validateSearch: (search: Record<string, unknown>) => ({ q: String(search["q"] ?? "") }),
-  head: () => ({ meta: [{ title: "Search anime — ZenoPlayer" }, { name: "description", content: "Find anime and titles to add to your ZenoPlayer tracker." }] }),
+  head: () => ({ meta: [{ title: "Search anime — Felix Movies" }, { name: "description", content: "Find anime and titles to add to your Felix Movies tracker." }] }),
   component: SearchPage,
 });
 

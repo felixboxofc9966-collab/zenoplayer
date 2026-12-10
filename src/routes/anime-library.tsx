@@ -12,7 +12,7 @@ const items = animeData.items as AnimeItem[];
 const PAGE_SIZE = 48;
 
 export const Route = createFileRoute("/anime-library")({
-  head: () => ({ meta: [{ title: "Community anime picks — ZenoPlayer" }, { name: "description", content: "Explore an IMDb community-sourced anime list and add titles to your ZenoPlayer tracker." }] }),
+  head: () => ({ meta: [{ title: "Community anime picks — Felix Movies" }, { name: "description", content: "Explore an IMDb community-sourced anime list and add titles to your Felix Movies tracker." }] }),
   component: AnimeLibrary,
 });
 
@@ -97,7 +97,7 @@ function AnimeLibrary() {
         </div>
         {visible.length < filtered.length && <button onClick={() => setPage((value) => value + 1)} className="btn-primary mx-auto mt-6 flex">Load more anime <ArrowUpRight className="h-4 w-4" /></button>}
         {!filtered.length && <div className="empty-state mt-5"><Search className="h-7 w-7" /><p className="font-bold text-foreground">No titles match that filter</p></div>}
-        <p className="mt-7 text-center text-xs text-muted-foreground">Community-list source: <a className="text-primary underline" href={animeData.source} target="_blank" rel="noreferrer">IMDb</a>. Playback is provided through ZenoPlayer; list and progress stay local to your device.</p>
+        <p className="mt-7 text-center text-xs text-muted-foreground">Community-list source: <a className="text-primary underline" href={animeData.source} target="_blank" rel="noreferrer">IMDb</a>. Playback is provided through Felix Movies; list and progress stay local to your device.</p>
       </main>
       <BottomNav />
     </div>
