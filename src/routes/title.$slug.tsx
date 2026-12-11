@@ -2,7 +2,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Check, ChevronDown, ChevronLeft, Settings2, ChevronRight, Circle, CircleCheck, Crown, Download, FolderDown, ListPlus, Play, Pause, Share2, Star, X, Maximize, Minimize, RotateCcw, RotateCw, Languages, Gauge } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, Settings2, ChevronRight, Circle, CircleCheck, Crown, Download, FolderDown, ListPlus, Play, Pause, Share2, Star, X, Maximize, Minimize, RotateCcw, RotateCw, Languages, Gauge, Volume2, Sun } from "lucide-react";
 import { downloads, history, myList } from "@/lib/library";
 import { get, RateLimitError, watchUrl, type Section } from "@/lib/api";
 import { savedProgress, saveProgress, stablePlaybackTitle } from "@/lib/playback";
@@ -50,10 +50,18 @@ function TitlePage() {
   const [isSeekingFast, setIsSeekingFast] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [brightness, setBrightness] = useState(1);
+  const [volume, setVolume] = useState(1);
+  const [activeGesture, setActiveGesture] = useState<null | "brightness" | "volume">(null);
+  const [skipFeedback, setSkipFeedback] = useState("");
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   const player = useRef<HTMLDivElement>(null);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const didLongPress = useRef(false);
+  const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const skipTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastTap = useRef<{ at: number; side: -1 | 1 } | null>(null);
+  const pointerGesture = useRef<{ x: number; y: number; kind: null | "brightness" | "volume"; value: number } | null>(null);
   const [info, setInfo] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [picked, setPicked] = useState<number[]>([]);
@@ -86,9 +94,11 @@ function TitlePage() {
     if (!controlsVisible || videoPaused || !playing || isSeekingFast) return;
     const timer = setTimeout(() => setControlsVisible(false), 3200);
     return () => clearTimeout(timer);
-  }, [controlsVisible, videoPaused, playing, isSeekingFast, currentTime]);
+  }, [controlsVisible, videoPaused, playing, isSeekingFast]);
   useEffect(() => () => {
     if (holdTimer.current) clearTimeout(holdTimer.current);
+    if (tapTimer.current) clearTimeout(tapTimer.current);
+    if (skipTimer.current) clearTimeout(skipTimer.current);
     if (video.current) video.current.playbackRate = 1;
   }, []);
   useEffect(() => { if (data?.metadata) history.add({ name: data.metadata.title, poster_url: data.metadata.poster, slug }); }, [data, slug]);
@@ -212,21 +222,74 @@ function TitlePage() {
       setControlsVisible(true);
     } catch { /* Fullscreen can be unavailable in embedded browsers. */ }
   };
-  const startHoldToSpeed = () => {
+  const startHoldToSpeed = (event: React.PointerEvent<HTMLDivElement>) => {
     didLongPress.current = false;
+    const rect = player.current?.getBoundingClientRect();
+    const x = event.clientX - (rect?.left ?? 0);
+    const y = event.clientY - (rect?.top ?? 0);
+    pointerGesture.current = { x, y, kind: null, value: x < (rect?.width ?? window.innerWidth) / 2 ? brightness : (video.current?.volume ?? volume) };
     if (holdTimer.current) clearTimeout(holdTimer.current);
     holdTimer.current = setTimeout(() => {
+      if (pointerGesture.current?.kind) return;
       didLongPress.current = true;
       if (video.current) video.current.playbackRate = 2;
       setIsSeekingFast(true);
-      setControlsVisible(true);
+      setControlsVisible(false);
     }, 380);
+  };
+  const movePlayerGesture = (event: React.PointerEvent<HTMLDivElement>) => {
+    const gesture = pointerGesture.current;
+    if (!gesture) return;
+    const dy = event.clientY - gesture.y;
+    const dx = event.clientX - gesture.x;
+    if (!gesture.kind && Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) {
+      gesture.kind = gesture.x < (player.current?.clientWidth ?? window.innerWidth) / 2 ? "brightness" : "volume";
+      if (holdTimer.current) clearTimeout(holdTimer.current);
+      didLongPress.current = true;
+      if (video.current) video.current.playbackRate = 1;
+      setIsSeekingFast(false);
+      setControlsVisible(false);
+      setActiveGesture(gesture.kind);
+    }
+    if (gesture.kind === "brightness") setBrightness(Math.max(0.15, Math.min(1.8, gesture.value - dy / 260)));
+    if (gesture.kind === "volume") {
+      const next = Math.max(0, Math.min(1, gesture.value - dy / 220));
+      setVolume(next);
+      if (video.current) { video.current.volume = next; video.current.muted = next === 0; }
+    }
   };
   const endHoldToSpeed = () => {
     if (holdTimer.current) clearTimeout(holdTimer.current);
     holdTimer.current = null;
     if (video.current) video.current.playbackRate = 1;
     setIsSeekingFast(false);
+    setActiveGesture(null);
+    pointerGesture.current = null;
+  };
+  const handlePlayerTap = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (didLongPress.current) { didLongPress.current = false; lastTap.current = null; return; }
+    const rect = player.current?.getBoundingClientRect();
+    const x = event.clientX - (rect?.left ?? 0);
+    const side: -1 | 1 = x < (rect?.width ?? window.innerWidth) / 2 ? -1 : 1;
+    const now = Date.now();
+    const previous = lastTap.current;
+    if (previous && now - previous.at < 300 && previous.side === side) {
+      if (tapTimer.current) clearTimeout(tapTimer.current);
+      tapTimer.current = null;
+      lastTap.current = null;
+      seekBy(side * 10);
+      setControlsVisible(false);
+      setSkipFeedback(side < 0 ? "−10s" : "+10s");
+      if (skipTimer.current) clearTimeout(skipTimer.current);
+      skipTimer.current = setTimeout(() => setSkipFeedback(""), 700);
+      return;
+    }
+    lastTap.current = { at: now, side };
+    if (tapTimer.current) clearTimeout(tapTimer.current);
+    tapTimer.current = setTimeout(() => {
+      setControlsVisible((visible) => !visible);
+      lastTap.current = null;
+    }, 260);
   };
   const formatTime = (time: number) => {
     if (!Number.isFinite(time) || time < 0) return "0:00";
@@ -251,7 +314,7 @@ function TitlePage() {
                       : "The video source could not be reached. The upstream provider may be temporarily unavailable or rejecting this request."
                 );
               }}
-              onContextMenu={(e) => e.preventDefault()} className="video-element"
+              onContextMenu={(e) => e.preventDefault()} className="video-element" style={{ filter: `brightness(${brightness})` }}
               onLoadedMetadata={(e) => {
                 const v = e.currentTarget;
                 setDuration(Number.isFinite(v.duration) ? v.duration : 0);
@@ -274,11 +337,9 @@ function TitlePage() {
               role="button"
               tabIndex={0}
               aria-label="Tap to show video controls. Hold to play at double speed."
-              onClick={() => {
-                if (didLongPress.current) { didLongPress.current = false; return; }
-                setControlsVisible((visible) => !visible);
-              }}
-              onPointerDown={startHoldToSpeed}
+              onClick={handlePlayerTap}
+              onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); startHoldToSpeed(event); }}
+              onPointerMove={movePlayerGesture}
               onPointerUp={endHoldToSpeed}
               onPointerCancel={endHoldToSpeed}
               onPointerLeave={endHoldToSpeed}
@@ -287,7 +348,7 @@ function TitlePage() {
             />
             <div className={`video-controls${controlsVisible ? " is-visible" : ""}`} aria-hidden={!controlsVisible}>
               <div className="video-controls-top">
-                <button type="button" onClick={() => router.history.back()} aria-label="Back" className="video-control-button"><ChevronLeft className="h-6 w-6" /></button>
+                <button type="button" onClick={() => { if (isFullscreen) void toggleFullscreen(); else router.history.back(); }} aria-label={isFullscreen ? "Return to inline player" : "Back"} className="video-control-button"><ChevronLeft className="h-6 w-6" /></button>
                 <p className="video-control-title">{m.title}{isSeries ? ` · S${String(se).padStart(2, "0")} E${String(ep).padStart(2, "0")}` : ""}</p>
                 <button type="button" onClick={toggleFullscreen} aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"} className="video-control-button">{isFullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}</button>
               </div>
@@ -302,12 +363,14 @@ function TitlePage() {
                   <div className="video-playback-actions">
                     <button type="button" onClick={togglePlayback} aria-label={videoPaused ? "Play" : "Pause"} className="video-control-button">{videoPaused ? <Play className="h-5 w-5 fill-current" /> : <Pause className="h-5 w-5 fill-current" />}</button>
                     <button type="button" onClick={() => seekBy(10)} aria-label="Skip forward 10 seconds" className="video-control-button"><RotateCw className="h-5 w-5" /></button>
-                    {isSeekingFast && <span className="video-speed-badge"><Gauge className="h-4 w-4" /> 2×</span>}
                   </div>
-                  <span className="video-hold-hint">Hold video for 2×</span>
+                  {!isFullscreen && <span className="video-hold-hint">Hold video for 2×</span>}
                 </div>
               </div>
             </div>
+            {isSeekingFast && <div className="video-speed-indicator"><Gauge className="h-4 w-4" /> 2×</div>}
+            {skipFeedback && <div className="video-skip-indicator">{skipFeedback}</div>}
+            {activeGesture && <div className={`video-gesture-indicator ${activeGesture === "brightness" ? "is-left" : "is-right"}`}>{activeGesture === "brightness" ? <Sun className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}<span>{activeGesture === "brightness" ? `${Math.round(brightness * 100)}%` : `${Math.round(volume * 100)}%`}</span><div className="video-gesture-meter"><span style={{ height: `${Math.max(8, activeGesture === "brightness" ? brightness / 1.8 * 100 : volume * 100)}%` }} /></div></div>}
             </>
           ) : (
             <button onClick={() => play()} className="group absolute inset-0" aria-label="Play">
