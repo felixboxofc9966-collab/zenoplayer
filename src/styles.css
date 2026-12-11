@@ -348,6 +348,7 @@
 .video-speed-badge { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.3rem 0.5rem; border-radius: 999px; background: var(--primary); color: #14110a; font-size: 0.7rem; font-weight: 900; }
 .video-speed-indicator, .video-skip-indicator { position: absolute; z-index: 4; top: 50%; left: 50%; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.55rem 0.85rem; transform: translate(-50%, -50%); border: 1px solid oklch(1 0 0 / 15%); border-radius: 999px; background: oklch(0 0 0 / 55%); color: white; font-family: var(--font-display); font-size: 1rem; font-weight: 900; text-shadow: 0 1px 4px #000; backdrop-filter: blur(8px); pointer-events: none; }
 .video-speed-indicator { animation: speed-pulse 650ms ease-in-out infinite alternate; }
+.video-speed-indicator { top: clamp(3.1rem, 16%, 5.2rem); transform: translateX(-50%); }
 @keyframes speed-pulse { from { opacity: 0.78; } to { opacity: 1; } }
 .video-skip-indicator { min-width: 4rem; justify-content: center; font-size: 1.15rem; }
 .video-gesture-indicator { position: absolute; z-index: 4; top: 50%; display: flex; min-width: 3.7rem; flex-direction: column; align-items: center; gap: 0.45rem; padding: 0.7rem 0.5rem; transform: translateY(-50%); border: 1px solid oklch(1 0 0 / 14%); border-radius: 1.1rem; background: oklch(0 0 0 / 58%); color: white; font-size: 0.7rem; font-weight: 800; backdrop-filter: blur(8px); pointer-events: none; }

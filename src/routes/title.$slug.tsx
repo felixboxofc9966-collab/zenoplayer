@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Check, ChevronDown, ChevronLeft, Settings2, ChevronRight, Circle, CircleCheck, Crown, Download, FolderDown, ListPlus, Play, Pause, Share2, Star, X, Maximize, Minimize, RotateCcw, RotateCw, Languages, Gauge, Volume2, Sun, Lock, Unlock, PictureInPicture2, RectangleHorizontal } from "lucide-react";
 import { downloads, history, myList } from "@/lib/library";
@@ -72,16 +72,28 @@ function TitlePage() {
   const [inList, setInList] = useState(false);
   const [pick, setPick] = useState<null | "lang" | "season" | "quality" | "speed" | "aspect">(null);
   const video = useRef<HTMLVideoElement>(null);
+  const retryPlayAfterMetadata = useRef(false);
   const router = useRouter();
   const { data: home } = useQuery({ queryKey: ["home"], queryFn: () => get<{ sections: Section[] }>("/home"), staleTime: 5 * 60_000 });
   const { data: animeFeed } = useQuery({ queryKey: ["anime-trending"], queryFn: () => get<Section>("/anime"), staleTime: 5 * 60_000 });
+  const attemptVideoPlay = useCallback((target: HTMLVideoElement | null = video.current) => {
+    if (!target) return;
+    void target.play().then(() => {
+      if (video.current === target) setPlaybackError(null);
+    }).catch((error: unknown) => {
+      if (video.current !== target) return;
+      const name = typeof error === "object" && error !== null && "name" in error ? String(error.name) : "";
+      if (name === "AbortError") return;
+      setPlaybackError(name === "NotAllowedError" ? "The browser blocked playback. Tap Play to retry." : "The browser could not start playback. Tap Play to retry or choose another episode/quality.");
+    });
+  }, []);
 
-  useEffect(() => { setPlaying(false); setMuted(false); setPlaybackError(null); setPicked([]); setInList(myList.has(slug)); setControlsVisible(false); setControlsLocked(false); setVideoPaused(false); setIsSeekingFast(false); setPlaybackSpeed(1); setVideoAspect("Auto"); setCurrentTime(0); setDuration(0); }, [slug]);
-  // Playback starts only after the viewer presses Play.
+  useEffect(() => { retryPlayAfterMetadata.current = false; setPlaying(false); setMuted(false); setPlaybackError(null); setPicked([]); setInList(myList.has(slug)); setControlsVisible(false); setControlsLocked(false); setVideoPaused(false); setIsSeekingFast(false); setPlaybackSpeed(1); setVideoAspect("Auto"); setCurrentTime(0); setDuration(0); }, [slug]);
+  // Playback starts only after an explicit play action; ignore stale play requests when a source is replaced.
   useEffect(() => {
     if (!playing || !video.current) return;
-    video.current.play().catch(() => setPlaybackError("Playback was blocked. Tap Play to start."));
-  }, [playing, slug]);
+    attemptVideoPlay();
+  }, [playing, slug, attemptVideoPlay]);
   useEffect(() => {
     const onFullscreenChange = () => {
       const active = document.fullscreenElement === player.current;
@@ -169,6 +181,7 @@ function TitlePage() {
   };
   const play = (s?: number, e?: number) => {
     rememberProgress();
+    retryPlayAfterMetadata.current = true;
     flushSync(() => {
       setPlaybackError(null);
       setMuted(false);
@@ -178,16 +191,17 @@ function TitlePage() {
       if (e) setEp(e);
       setPlaying(true);
     });
-    video.current?.play().catch(() => setPlaybackError("The browser could not start playback. Tap Play to try again."));
+    attemptVideoPlay();
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const changeQuality = (quality: number) => {
     rememberProgress();
+    retryPlayAfterMetadata.current = true;
     flushSync(() => {
       setRes(quality);
       setPick(null);
     });
-    video.current?.play().catch(() => setPlaybackError("The selected video quality could not be started. Try another quality."));
+    attemptVideoPlay();
   };
   const changeSpeed = (speed: number) => {
     setPlaybackSpeed(speed);
@@ -213,7 +227,7 @@ function TitlePage() {
   const togglePlayback = () => {
     const v = video.current;
     if (!v) return;
-    if (v.paused) { v.play().catch(() => setPlaybackError("Playback was blocked. Tap Play to start.")); setVideoPaused(false); }
+    if (v.paused) { setVideoPaused(false); attemptVideoPlay(v); }
     else { v.pause(); setVideoPaused(true); }
     setControlsVisible(true);
   };
@@ -343,6 +357,10 @@ function TitlePage() {
                 const resume = savedProgress(playbackTitle, playbackSeason, playbackEpisode);
                 if (resume > 0 && Number.isFinite(v.duration) && resume < v.duration - 2) v.currentTime = resume;
                 v.playbackRate = playbackSpeed;
+                if (retryPlayAfterMetadata.current) {
+                  retryPlayAfterMetadata.current = false;
+                  attemptVideoPlay(v);
+                }
               }}
               onPlay={() => setVideoPaused(false)}
               onTimeUpdate={(e) => { setCurrentTime(e.currentTarget.currentTime); saveProgress(playbackTitle, playbackSeason, playbackEpisode, e.currentTarget.currentTime); }}
@@ -350,6 +368,8 @@ function TitlePage() {
               onEnded={() => {
                 saveProgress(playbackTitle, playbackSeason, playbackEpisode, 0);
                 if (isSeries && season && ep < season.episode_count) {
+                  retryPlayAfterMetadata.current = true;
+                  setVideoPaused(false);
                   setEp((current) => current + 1);
                   setPlaying(true);
                 }
