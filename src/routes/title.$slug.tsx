@@ -2,7 +2,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Check, ChevronDown, ChevronLeft, Settings2, ChevronRight, Circle, CircleCheck, Crown, Download, FolderDown, ListPlus, Play, Share2, Star, X } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, Settings2, ChevronRight, Circle, CircleCheck, Crown, Download, FolderDown, ListPlus, Play, Pause, Share2, Star, X, Maximize, Minimize, RotateCcw, RotateCw, Languages, Gauge } from "lucide-react";
 import { downloads, history, myList } from "@/lib/library";
 import { get, RateLimitError, watchUrl, type Section } from "@/lib/api";
 import { savedProgress, saveProgress, stablePlaybackTitle } from "@/lib/playback";
@@ -44,8 +44,16 @@ function TitlePage() {
   const [res, setRes] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [controlsVisible, setControlsVisible] = useState(false);
+  const [videoPaused, setVideoPaused] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isSeekingFast, setIsSeekingFast] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   const player = useRef<HTMLDivElement>(null);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const didLongPress = useRef(false);
   const [info, setInfo] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [picked, setPicked] = useState<number[]>([]);
@@ -57,12 +65,32 @@ function TitlePage() {
   const { data: home } = useQuery({ queryKey: ["home"], queryFn: () => get<{ sections: Section[] }>("/home"), staleTime: 5 * 60_000 });
   const { data: animeFeed } = useQuery({ queryKey: ["anime-trending"], queryFn: () => get<Section>("/anime"), staleTime: 5 * 60_000 });
 
-  useEffect(() => { setPlaying(false); setMuted(false); setPlaybackError(null); setPicked([]); setInList(myList.has(slug)); }, [slug]);
+  useEffect(() => { setPlaying(false); setMuted(false); setPlaybackError(null); setPicked([]); setInList(myList.has(slug)); setControlsVisible(false); setVideoPaused(false); setIsSeekingFast(false); setCurrentTime(0); setDuration(0); }, [slug]);
   // Playback starts only after the viewer presses Play.
   useEffect(() => {
     if (!playing || !video.current) return;
     video.current.play().catch(() => setPlaybackError("Playback was blocked. Tap Play to start."));
   }, [playing, slug]);
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      const active = document.fullscreenElement === player.current;
+      setIsFullscreen(active);
+      if (!active) {
+        try { (screen.orientation as any)?.unlock?.(); } catch { /* Orientation lock is optional. */ }
+      }
+    };
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, []);
+  useEffect(() => {
+    if (!controlsVisible || videoPaused || !playing || isSeekingFast) return;
+    const timer = setTimeout(() => setControlsVisible(false), 3200);
+    return () => clearTimeout(timer);
+  }, [controlsVisible, videoPaused, playing, isSeekingFast, currentTime]);
+  useEffect(() => () => {
+    if (holdTimer.current) clearTimeout(holdTimer.current);
+    if (video.current) video.current.playbackRate = 1;
+  }, []);
   useEffect(() => { if (data?.metadata) history.add({ name: data.metadata.title, poster_url: data.metadata.poster, slug }); }, [data, slug]);
   useEffect(() => {
     if (!data?.metadata?.title || !eps) return;
@@ -131,6 +159,8 @@ function TitlePage() {
     flushSync(() => {
       setPlaybackError(null);
       setMuted(false);
+      setControlsVisible(true);
+      setVideoPaused(false);
       if (s) { setSe(s); setBrowseSe(s); }
       if (e) setEp(e);
       setPlaying(true);
@@ -150,14 +180,67 @@ function TitlePage() {
     if (navigator.share) navigator.share({ title: m.title, url: location.href }).catch(() => {});
     else navigator.clipboard?.writeText(location.href);
   };
+  const togglePlayback = () => {
+    const v = video.current;
+    if (!v) return;
+    if (v.paused) { v.play().catch(() => setPlaybackError("Playback was blocked. Tap Play to start.")); setVideoPaused(false); }
+    else { v.pause(); setVideoPaused(true); }
+    setControlsVisible(true);
+  };
+  const seekBy = (seconds: number) => {
+    const v = video.current;
+    if (!v) return;
+    v.currentTime = Math.max(0, Math.min(v.duration || Infinity, v.currentTime + seconds));
+    setCurrentTime(v.currentTime);
+    setControlsVisible(true);
+  };
+  const toggleFullscreen = async () => {
+    const target = player.current as (HTMLDivElement & { webkitRequestFullscreen?: () => Promise<void> }) | null;
+    if (!target) return;
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+        return;
+      }
+      if (target.requestFullscreen) await target.requestFullscreen();
+      else if (target.webkitRequestFullscreen) await target.webkitRequestFullscreen();
+      else {
+        const nativeVideo = video.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+        if (nativeVideo?.webkitEnterFullscreen) { nativeVideo.webkitEnterFullscreen(); return; }
+      }
+      try { await (screen.orientation as any)?.lock?.("landscape"); } catch { /* Browser/device may not allow orientation lock. */ }
+      setControlsVisible(true);
+    } catch { /* Fullscreen can be unavailable in embedded browsers. */ }
+  };
+  const startHoldToSpeed = () => {
+    didLongPress.current = false;
+    if (holdTimer.current) clearTimeout(holdTimer.current);
+    holdTimer.current = setTimeout(() => {
+      didLongPress.current = true;
+      if (video.current) video.current.playbackRate = 2;
+      setIsSeekingFast(true);
+      setControlsVisible(true);
+    }, 380);
+  };
+  const endHoldToSpeed = () => {
+    if (holdTimer.current) clearTimeout(holdTimer.current);
+    holdTimer.current = null;
+    if (video.current) video.current.playbackRate = 1;
+    setIsSeekingFast(false);
+  };
+  const formatTime = (time: number) => {
+    if (!Number.isFinite(time) || time < 0) return "0:00";
+    const mins = Math.floor(time / 60);
+    return `${mins}:${String(Math.floor(time % 60)).padStart(2, "0")}`;
+  };
 
   return (
     <div className="app-page">
-      <div ref={player} className="sticky top-0 z-30 bg-background">
-        <div className="relative aspect-video w-full overflow-hidden bg-card">
+      <div className="sticky top-0 z-30 bg-background">
+        <div ref={player} className={`video-player-shell${isFullscreen ? " is-fullscreen" : ""}`}>
           {playing ? (
             <>
-            <video ref={video} key={src} src={src} controls muted={muted} playsInline preload="metadata" controlsList="nodownload noremoteplayback" disablePictureInPicture
+            <video ref={video} key={src} src={src} muted={muted} playsInline preload="metadata" controlsList="nodownload noremoteplayback" disablePictureInPicture
               onError={(event) => {
                 const code = event.currentTarget.error?.code;
                 setPlaybackError(
@@ -168,15 +251,17 @@ function TitlePage() {
                       : "The video source could not be reached. The upstream provider may be temporarily unavailable or rejecting this request."
                 );
               }}
-              onContextMenu={(e) => e.preventDefault()} className="h-full w-full bg-background"
+              onContextMenu={(e) => e.preventDefault()} className="video-element"
               onLoadedMetadata={(e) => {
                 const v = e.currentTarget;
+                setDuration(Number.isFinite(v.duration) ? v.duration : 0);
                 const resume = savedProgress(playbackTitle, playbackSeason, playbackEpisode);
                 if (resume > 0 && Number.isFinite(v.duration) && resume < v.duration - 2) v.currentTime = resume;
                 v.playbackRate = 1;
               }}
-              onTimeUpdate={(e) => saveProgress(playbackTitle, playbackSeason, playbackEpisode, e.currentTarget.currentTime)}
-              onPause={(e) => saveProgress(playbackTitle, playbackSeason, playbackEpisode, e.currentTarget.currentTime)}
+              onPlay={() => setVideoPaused(false)}
+              onTimeUpdate={(e) => { setCurrentTime(e.currentTarget.currentTime); saveProgress(playbackTitle, playbackSeason, playbackEpisode, e.currentTarget.currentTime); }}
+              onPause={(e) => { setVideoPaused(true); setControlsVisible(true); saveProgress(playbackTitle, playbackSeason, playbackEpisode, e.currentTarget.currentTime); }}
               onEnded={() => {
                 saveProgress(playbackTitle, playbackSeason, playbackEpisode, 0);
                 if (isSeries && season && ep < season.episode_count) {
@@ -184,24 +269,45 @@ function TitlePage() {
                   setPlaying(true);
                 }
               }} />
-            <button
-              type="button"
-              aria-label="Fullscreen"
+            <div
+              className="video-tap-surface"
+              role="button"
+              tabIndex={0}
+              aria-label="Tap to show video controls. Hold to play at double speed."
               onClick={() => {
-                const v = video.current;
-                if (!v) return;
-                try {
-                  if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
-                  else if ((v as any).webkitEnterFullscreen) (v as any).webkitEnterFullscreen();
-                  else if ((player.current as any)?.requestFullscreen) (player.current as any).requestFullscreen().catch(() => {});
-                } catch {}
+                if (didLongPress.current) { didLongPress.current = false; return; }
+                setControlsVisible((visible) => !visible);
               }}
-              className="absolute bottom-12 right-3 z-20 grid h-10 w-10 place-items-center rounded-md bg-black/55 text-white"
-            >
-              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3M21 16v3a2 2 0 0 1-2 2h-3" />
-              </svg>
-            </button>
+              onPointerDown={startHoldToSpeed}
+              onPointerUp={endHoldToSpeed}
+              onPointerCancel={endHoldToSpeed}
+              onPointerLeave={endHoldToSpeed}
+              onContextMenu={(event) => event.preventDefault()}
+              onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setControlsVisible((visible) => !visible); } }}
+            />
+            <div className={`video-controls${controlsVisible ? " is-visible" : ""}`} aria-hidden={!controlsVisible}>
+              <div className="video-controls-top">
+                <button type="button" onClick={() => router.history.back()} aria-label="Back" className="video-control-button"><ChevronLeft className="h-6 w-6" /></button>
+                <p className="video-control-title">{m.title}{isSeries ? ` · S${String(se).padStart(2, "0")} E${String(ep).padStart(2, "0")}` : ""}</p>
+                <button type="button" onClick={toggleFullscreen} aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"} className="video-control-button">{isFullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}</button>
+              </div>
+              <div className="video-center-controls">
+                <button type="button" onClick={() => seekBy(-10)} aria-label="Rewind 10 seconds" className="video-seek-button"><RotateCcw className="h-7 w-7" /><span>10</span></button>
+                <button type="button" onClick={togglePlayback} aria-label={videoPaused ? "Play" : "Pause"} className="video-play-button">{videoPaused ? <Play className="h-8 w-8 fill-current" /> : <Pause className="h-8 w-8 fill-current" />}</button>
+                <button type="button" onClick={() => seekBy(10)} aria-label="Forward 10 seconds" className="video-seek-button"><RotateCw className="h-7 w-7" /><span>10</span></button>
+              </div>
+              <div className="video-controls-bottom">
+                <div className="video-progress-row"><span>{formatTime(currentTime)}</span><input aria-label="Seek video" type="range" min={0} max={duration || 0} step="0.1" value={Math.min(currentTime, duration || 0)} onChange={(event) => { const next = Number(event.target.value); if (video.current) video.current.currentTime = next; setCurrentTime(next); }} /><span>{formatTime(duration)}</span></div>
+                <div className="video-actions-row">
+                  <div className="video-playback-actions">
+                    <button type="button" onClick={togglePlayback} aria-label={videoPaused ? "Play" : "Pause"} className="video-control-button">{videoPaused ? <Play className="h-5 w-5 fill-current" /> : <Pause className="h-5 w-5 fill-current" />}</button>
+                    <button type="button" onClick={() => seekBy(10)} aria-label="Skip forward 10 seconds" className="video-control-button"><RotateCw className="h-5 w-5" /></button>
+                    {isSeekingFast && <span className="video-speed-badge"><Gauge className="h-4 w-4" /> 2×</span>}
+                  </div>
+                  <span className="video-hold-hint">Hold video for 2×</span>
+                </div>
+              </div>
+            </div>
             </>
           ) : (
             <button onClick={() => play()} className="group absolute inset-0" aria-label="Play">
@@ -214,13 +320,15 @@ function TitlePage() {
               {playbackError}
             </div>
           )}
-          <button onClick={() => router.history.back()} aria-label="Back" className="absolute left-2 top-2 rounded-full p-1.5 text-foreground">
+          {!playing && <button onClick={() => router.history.back()} aria-label="Back" className="absolute left-2 top-2 rounded-full p-1.5 text-foreground">
             <ChevronLeft className="h-7 w-7" />
-          </button>
+          </button>}
         </div>
         {playing && (
-          <div className="no-scrollbar flex items-center gap-4 overflow-x-auto border-b px-4 py-2 text-sm text-muted-foreground">
-            <button onClick={() => { rememberProgress(); setPick("quality"); }} className="flex shrink-0 items-center gap-1 font-bold text-foreground"><Settings2 className="h-5 w-5" />{res ? `${res}P` : "Best"}</button>
+          <div className="video-settings-row">
+            <button onClick={() => { rememberProgress(); setPick("lang"); }} className="video-settings-button"><Languages className="h-4 w-4" />{curLang}</button>
+            <button onClick={() => { rememberProgress(); setPick("quality"); }} className="video-settings-button"><Settings2 className="h-4 w-4" />{res ? `${res}P` : "Best"}</button>
+            <button onClick={toggleFullscreen} className="video-settings-button video-rotate-button" aria-label="Rotate and enter fullscreen"><RotateCw className="h-4 w-4" />Rotate</button>
           </div>
         )}
       </div>
