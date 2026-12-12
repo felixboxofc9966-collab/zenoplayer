@@ -11,6 +11,8 @@ describe("MovieBox proxy guard", () => {
   it("serves the user's own domains", () => {
     expect(isProxyRequestAllowed(from("https://co08.art"))).toBe(true);
     expect(isProxyRequestAllowed(from("https://www.co08.art"))).toBe(true);
+    expect(isProxyRequestAllowed(from("https://felixrdx.xyz"))).toBe(true);
+    expect(isProxyRequestAllowed(from("https://www.felixrdx.xyz"))).toBe(true);
     expect(isProxyRequestAllowed(from("https://movie-box-psi.vercel.app"))).toBe(true);
     expect(isProxyRequestAllowed(from("http://localhost:8080"))).toBe(true);
   });

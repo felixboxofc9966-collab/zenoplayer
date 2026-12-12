@@ -5,6 +5,7 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 const onVercel = Boolean(process.env["VERCEL"]);
 const onNetlify = Boolean(process.env["NETLIFY"]);
+const onVps = Boolean(process.env["FELIX_VPS"]);
 
 export default defineConfig({
   tanstackStart: {
@@ -19,6 +20,10 @@ export default defineConfig({
       ? {
           preset: "netlify",
         }
+      : onVps
+        ? {
+            preset: "node-server",
+          }
       : {
           preset: "cloudflare-module",
           cloudflare: { deployConfig: true, nodeCompat: true },

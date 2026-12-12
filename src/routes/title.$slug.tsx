@@ -33,6 +33,7 @@ export const Route = createFileRoute("/title/$slug")({
 });
 
 const RES = [0, 1080, 720, 480, 360];
+const ASPECT_MODES = ["Fit", "Fill", "Crop"];
 
 function TitlePage() {
   const { slug } = Route.useParams();
@@ -48,8 +49,10 @@ function TitlePage() {
   const [videoPaused, setVideoPaused] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [controlsLocked, setControlsLocked] = useState(false);
+  const [playerSettingsOpen, setPlayerSettingsOpen] = useState(false);
+  const [moreControlsOpen, setMoreControlsOpen] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
-  const [videoAspect, setVideoAspect] = useState("Auto");
+  const [videoAspect, setVideoAspect] = useState("Fit");
   const [isSeekingFast, setIsSeekingFast] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -70,7 +73,7 @@ function TitlePage() {
   const [picked, setPicked] = useState<number[]>([]);
   const [browseSe, setBrowseSe] = useState(1);
   const [inList, setInList] = useState(false);
-  const [pick, setPick] = useState<null | "lang" | "season" | "quality" | "speed" | "aspect">(null);
+  const [pick, setPick] = useState<null | "lang" | "season" | "quality" | "speed">(null);
   const video = useRef<HTMLVideoElement>(null);
   const retryPlayAfterMetadata = useRef(false);
   const router = useRouter();
@@ -88,7 +91,7 @@ function TitlePage() {
     });
   }, []);
 
-  useEffect(() => { retryPlayAfterMetadata.current = false; setPlaying(false); setMuted(false); setPlaybackError(null); setPicked([]); setInList(myList.has(slug)); setControlsVisible(false); setControlsLocked(false); setVideoPaused(false); setIsSeekingFast(false); setPlaybackSpeed(1); setVideoAspect("Auto"); setCurrentTime(0); setDuration(0); }, [slug]);
+  useEffect(() => { retryPlayAfterMetadata.current = false; setPlaying(false); setMuted(false); setPlaybackError(null); setPicked([]); setInList(myList.has(slug)); setControlsVisible(false); setControlsLocked(false); setPlayerSettingsOpen(false); setMoreControlsOpen(false); setVideoPaused(false); setIsSeekingFast(false); setPlaybackSpeed(1); setVideoAspect("Fit"); setCurrentTime(0); setDuration(0); }, [slug]);
   // Playback starts only after an explicit play action; ignore stale play requests when a source is replaced.
   useEffect(() => {
     if (!playing || !video.current) return;
@@ -106,10 +109,10 @@ function TitlePage() {
     return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
   }, []);
   useEffect(() => {
-    if (!controlsVisible || videoPaused || !playing || isSeekingFast || controlsLocked) return;
+    if (!controlsVisible || videoPaused || !playing || isSeekingFast || controlsLocked || playerSettingsOpen) return;
     const timer = setTimeout(() => setControlsVisible(false), 3200);
     return () => clearTimeout(timer);
-  }, [controlsVisible, videoPaused, playing, isSeekingFast, controlsLocked]);
+  }, [controlsVisible, videoPaused, playing, isSeekingFast, controlsLocked, playerSettingsOpen]);
   useEffect(() => () => {
     if (holdTimer.current) clearTimeout(holdTimer.current);
     if (tapTimer.current) clearTimeout(tapTimer.current);
@@ -208,7 +211,10 @@ function TitlePage() {
     if (video.current) video.current.playbackRate = speed;
     setPick(null);
   };
-  const changeAspect = (aspect: string) => { setVideoAspect(aspect); setPick(null); };
+  const cycleAspect = () => {
+    const index = ASPECT_MODES.indexOf(videoAspect);
+    setVideoAspect(ASPECT_MODES[(index + 1) % ASPECT_MODES.length]!);
+  };
   const togglePictureInPicture = async () => {
     const v = video.current as (HTMLVideoElement & { requestPictureInPicture?: () => Promise<PictureInPictureWindow> }) | null;
     if (!v?.requestPictureInPicture || !document.pictureInPictureEnabled) {
@@ -336,7 +342,7 @@ function TitlePage() {
   return (
     <div className="app-page">
       <div className="sticky top-0 z-30 bg-background">
-        <div ref={player} style={!isFullscreen && videoAspect !== "Auto" && videoAspect !== "Crop" ? { aspectRatio: videoAspect.replace(":", " / ") } : undefined} className={`video-player-shell${isFullscreen ? " is-fullscreen" : ""}`}>
+        <div ref={player} className={`video-player-shell${isFullscreen ? " is-fullscreen" : ""}`}>
           {playing ? (
             <>
             <video ref={video} key={src} src={src} muted={muted} playsInline preload="metadata" controlsList="nodownload noremoteplayback"
@@ -350,7 +356,7 @@ function TitlePage() {
                       : "The video source could not be reached. The upstream provider may be temporarily unavailable or rejecting this request."
                 );
               }}
-              onContextMenu={(e) => e.preventDefault()} className="video-element" style={{ filter: `brightness(${brightness})`, objectFit: videoAspect === "Crop" ? "cover" : "contain" }}
+              onContextMenu={(e) => e.preventDefault()} className="video-element" style={{ filter: `brightness(${brightness})`, objectFit: videoAspect === "Crop" ? "cover" : videoAspect === "Fill" ? "fill" : "contain" }}
               onLoadedMetadata={(e) => {
                 const v = e.currentTarget;
                 setDuration(Number.isFinite(v.duration) ? v.duration : 0);
@@ -393,10 +399,20 @@ function TitlePage() {
                 {!controlsLocked && <>
                   <button type="button" onClick={() => { if (isFullscreen) void toggleFullscreen(); else router.history.back(); }} aria-label={isFullscreen ? "Return to inline player" : "Back"} className="video-control-button"><ChevronLeft className="h-6 w-6" /></button>
                   <p className="video-control-title">{m.title}{isSeries ? ` · S${String(se).padStart(2, "0")} E${String(ep).padStart(2, "0")}` : ""}</p>
-                  <button type="button" onClick={toggleFullscreen} aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"} className="video-control-button">{isFullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}</button>
+                  <button type="button" onClick={() => { setPlayerSettingsOpen((open) => !open); setMoreControlsOpen(false); setControlsVisible(true); }} aria-label="Player settings" aria-expanded={playerSettingsOpen} className="video-control-button"><Settings2 className="h-5 w-5" /></button>
                 </>}
-                <button type="button" onClick={() => { setControlsLocked((locked) => !locked); setControlsVisible(true); }} aria-label={controlsLocked ? "Unlock player controls" : "Lock player controls"} className="video-control-button">{controlsLocked ? <Unlock className="h-5 w-5" /> : <Lock className="h-5 w-5" />}</button>
               </div>
+              {!controlsLocked && playerSettingsOpen && <div className="video-settings-menu" role="menu" aria-label="Player settings">
+                <button type="button" role="menuitem" onClick={() => { setPlayerSettingsOpen(false); void togglePictureInPicture(); }}><PictureInPicture2 className="h-4 w-4" />Picture in picture</button>
+                <button type="button" role="menuitem" onClick={() => setMoreControlsOpen((open) => !open)}><ChevronDown className="h-4 w-4" />{moreControlsOpen ? "Less" : "More"}</button>
+                {moreControlsOpen && <>
+                  <button type="button" role="menuitem" onClick={() => { setPlayerSettingsOpen(false); setMoreControlsOpen(false); void toggleFullscreen(); }}>{isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}{isFullscreen ? "Exit fullscreen" : "Fullscreen"}</button>
+                  <button type="button" role="menuitem" onClick={() => { rememberProgress(); setPick("lang"); setPlayerSettingsOpen(false); }}><Languages className="h-4 w-4" />Language</button>
+                  <button type="button" role="menuitem" onClick={() => { setPick("speed"); setPlayerSettingsOpen(false); }}><Gauge className="h-4 w-4" />Speed · {playbackSpeed}×</button>
+                  <button type="button" role="menuitem" onClick={() => { setPick("quality"); setPlayerSettingsOpen(false); }}><Settings2 className="h-4 w-4" />Quality · {res ? `${res}P` : "Best"}</button>
+                </>}
+              </div>}
+              <button type="button" onClick={() => { setControlsLocked((locked) => !locked); setControlsVisible(true); setPlayerSettingsOpen(false); setMoreControlsOpen(false); }} aria-label={controlsLocked ? "Unlock player controls" : "Lock player controls"} className="video-lock-side">{controlsLocked ? <Unlock className="h-6 w-6" /> : <Lock className="h-6 w-6" />}<span>{controlsLocked ? "Tap to Unlock" : "Tap to Lock"}</span></button>
               {!controlsLocked && <>
               <div className="video-center-controls">
                 <button type="button" onClick={() => seekBy(-10)} aria-label="Rewind 10 seconds" className="video-seek-button"><RotateCcw className="h-7 w-7" /><span>10</span></button>
@@ -411,10 +427,10 @@ function TitlePage() {
                     <button type="button" onClick={() => seekBy(10)} aria-label="Skip forward 10 seconds" className="video-control-button"><RotateCw className="h-5 w-5" /></button>
                   </div>
                   <div className="video-utility-actions">
-                    <button type="button" onClick={() => setPick("speed")} className="video-utility-button" aria-label={`Playback speed ${playbackSpeed} times`}>{playbackSpeed}×</button>
-                    <button type="button" onClick={() => setPick("aspect")} className="video-utility-button" aria-label={`Aspect ratio ${videoAspect}`}><RectangleHorizontal className="h-4 w-4" />{videoAspect}</button>
-                    <button type="button" onClick={() => void togglePictureInPicture()} className="video-utility-button" aria-label="Picture in picture"><PictureInPicture2 className="h-4 w-4" /><span className="video-utility-label">PiP</span></button>
-                    {!isFullscreen && <span className="video-hold-hint">Hold video for 2×</span>}
+                    <button type="button" onClick={cycleAspect} className="video-utility-button" aria-label={`Cycle fit mode. Current mode: ${videoAspect}`} title={`Fit: ${videoAspect}`}><RectangleHorizontal className="h-4 w-4" />Fit</button>
+                    <button type="button" onClick={() => { rememberProgress(); setPick("lang"); }} className="video-utility-button" aria-label={`Language: ${curLang}`}><Languages className="h-4 w-4" /><span>Language</span></button>
+                    <button type="button" onClick={() => setPick("speed")} className="video-utility-button" aria-label={`Playback speed ${playbackSpeed} times`}><Gauge className="h-4 w-4" />{playbackSpeed}×</button>
+                    <button type="button" onClick={() => { rememberProgress(); setPick("quality"); }} className="video-utility-button" aria-label={`Quality: ${res ? `${res}p` : "Best"}`}>{res ? `${res}P` : "Best"}</button>
                   </div>
                 </div>
               </div>
@@ -439,13 +455,7 @@ function TitlePage() {
             <ChevronLeft className="h-7 w-7" />
           </button>}
         </div>
-        {playing && (
-          <div className="video-settings-row">
-            <button onClick={() => { rememberProgress(); setPick("lang"); }} className="video-settings-button"><Languages className="h-4 w-4" />{curLang}</button>
-            <button onClick={() => { rememberProgress(); setPick("quality"); }} className="video-settings-button"><Settings2 className="h-4 w-4" />{res ? `${res}P` : "Best"}</button>
-            <button onClick={toggleFullscreen} className="video-settings-button video-rotate-button" aria-label="Rotate and enter fullscreen"><RotateCw className="h-4 w-4" />Rotate</button>
-          </div>
-        )}
+
       </div>
 
       <main className="app-content pt-4">
@@ -502,7 +512,7 @@ function TitlePage() {
         <div className="sheet fixed inset-x-0 bottom-0 top-[56vw] z-50 overflow-y-auto">
           <div className="flex items-center justify-between border-b px-4 py-4">
             <h2 className="text-xl font-extrabold">
-              {pick === "lang" ? "Select language" : pick === "season" ? `${eps?.seasons.length ?? 0} seasons` : pick === "quality" ? "Select quality" : pick === "speed" ? "Playback speed" : "Aspect ratio"}
+              {pick === "lang" ? "Select language" : pick === "season" ? `${eps?.seasons.length ?? 0} seasons` : pick === "quality" ? "Select quality" : "Playback speed"}
             </h2>
             <button onClick={() => setPick(null)} aria-label="Close"><X className="h-6 w-6" /></button>
           </div>
@@ -521,9 +531,6 @@ function TitlePage() {
             ))}
             {pick === "speed" && [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2].map((speed) => (
               <button key={speed} onClick={() => changeSpeed(speed)} className={`block w-full rounded-lg py-3.5 text-center ${speed === playbackSpeed ? "chip-on" : "bg-secondary text-muted-foreground"}`}>{speed}×{speed === 1 ? " · Normal" : ""}</button>
-            ))}
-            {pick === "aspect" && ["Auto", "16:9", "4:3", "21:9", "Crop"].map((aspect) => (
-              <button key={aspect} onClick={() => changeAspect(aspect)} className={`block w-full rounded-lg py-3.5 text-center ${aspect === videoAspect ? "chip-on" : "bg-secondary text-muted-foreground"}`}>{aspect === "Crop" ? "Crop to fill" : aspect === "Auto" ? "Fit video" : aspect}</button>
             ))}
           </div>
         </div>

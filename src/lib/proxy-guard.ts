@@ -1,7 +1,7 @@
 // Only our own sites may use the MovieBox proxy. Blocks bots, scripts and other websites.
 // Every new deployment host (Vercel preview/production domains included) has to be listed
 // here, or the whole app starts answering 403.
-const ALLOWED = [/(^|\.)co08\.art$/, /(^|\.)onrender\.com$/, /(^|\.)vercel\.app$/, /(^|\.)lovable\.app$/, /(^|\.)lovableproject\.com$/, /(^|\.)workers\.dev$/, /(^|\.)pages\.dev$/, /^localhost$/, /^127\.0\.0\.1$/];
+const ALLOWED = [/(^|\.)co08\.art$/, /(^|\.)felixrdx\.xyz$/, /(^|\.)onrender\.com$/, /(^|\.)vercel\.app$/, /(^|\.)lovable\.app$/, /(^|\.)lovableproject\.com$/, /(^|\.)workers\.dev$/, /(^|\.)pages\.dev$/, /^localhost$/, /^127\.0\.0\.1$/];
 const BOT_UA = /bot|crawl|spider|curl|wget|python|httpie|axios|node-fetch|go-http|java\/|okhttp|postman|insomnia|scrapy|headless|phantom|selenium|puppeteer|playwright|libwww|aiohttp|php|ruby|perl|powershell|yt-dlp|youtube-dl|ffmpeg|aria2|idm|download/i;
 
 function hostOf(v: string | null) {
