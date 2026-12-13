@@ -1,4 +1,10 @@
-export type Item = { name: string; poster_url: string; slug: string; badge?: string | null; year?: string | null };
+export type Item = {
+  name: string;
+  poster_url: string;
+  slug: string;
+  badge?: string | null;
+  year?: string | null;
+};
 export type Section = { section: string; count: number; movies: Item[] };
 
 export const API = "/api/public/mb";
@@ -46,5 +52,25 @@ export async function get<T>(path: string): Promise<T> {
   return data;
 }
 
+const mediaUrl = (
+  mode: "watch" | "download",
+  id: string,
+  slug: string,
+  se = 0,
+  ep = 0,
+  res = 0,
+) => {
+  const params = new URLSearchParams({
+    detail_path: slug,
+    se: String(se),
+    ep: String(ep),
+    resolution: String(res),
+  });
+  return `${API}/${mode}/${encodeURIComponent(id)}?${params.toString()}`;
+};
+
 export const watchUrl = (id: string, slug: string, se = 0, ep = 0, res = 0) =>
-  `${API}/watch/${id}?detail_path=${encodeURIComponent(slug)}&se=${se}&ep=${ep}&resolution=${res}`;
+  mediaUrl("watch", id, slug, se, ep, res);
+
+export const downloadUrl = (id: string, slug: string, se = 0, ep = 0, res = 0) =>
+  mediaUrl("download", id, slug, se, ep, res);

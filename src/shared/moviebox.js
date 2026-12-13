@@ -5,6 +5,7 @@
  * All endpoints use the MovieBox backend JSON APIs directly (no HTML scraping).
  * Video streaming pipes ReadableStream straight through — zero buffering.
  */
+import { mediaFileExtension, selectStreamForResolution, streamResolution } from "./stream-quality.ts";
 
 const BASE_URL = "https://moviebox.ph";
 const H5_API = "https://h5-api.aoneroom.com";
@@ -978,21 +979,14 @@ async function handleWatch(subjectId, params, request, download = false) {
   const streams = await fetchStreams(domain, subjectId, detailPath, se, ep);
   if (!streams.length) return json({ error: "No streams found" }, 404);
 
-  // Pick resolution
-  let stream;
-  if (resolution > 0) {
-    stream =
-      streams.find((s) => parseInt(s.resolutions) === resolution) ||
-      streams[streams.length - 1];
-  } else {
-    stream = streams.sort(
-      (a, b) => parseInt(b.resolutions) - parseInt(a.resolutions)
-    )[0];
-  }
+  // Use an exact resolution when available; otherwise select the closest valid stream.
+  const stream = selectStreamForResolution(streams, resolution);
+  if (!stream) return json({ error: "No playable stream found" }, 404);
+  const actualResolution = streamResolution(stream.resolutions);
+  const qualityLabel = actualResolution ? `${actualResolution}p` : "source";
 
   const streamUrl = stream.url;
   if (!streamUrl) return json({ error: "Stream URL is empty" }, 404);
-
   // Build CDN headers
   const cdnHeaders = {
     Referer: `${domain}/`,
@@ -1021,14 +1015,13 @@ async function handleWatch(subjectId, params, request, download = false) {
   // Response headers
   const respHeaders = new Headers(CORS);
   respHeaders.set("Accept-Ranges", "bytes");
-  respHeaders.set(
-    "Content-Type",
-    vidResp.headers.get("Content-Type") || "video/mp4"
-  );
-  respHeaders.set("X-Stream-Resolution", `${stream.resolutions}p`);
+  const contentType = vidResp.headers.get("Content-Type") || "video/mp4";
+  respHeaders.set("Content-Type", contentType);
+  respHeaders.set("X-Stream-Resolution", actualResolution ? qualityLabel : "Unknown");
   respHeaders.set("Cache-Control", "no-store");
   if (download) {
-    const safeName = `${detailPath}-s${se}e${ep}-${stream.resolutions}p.mp4`.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const extension = mediaFileExtension(contentType, stream.url, stream.format);
+    const safeName = `${detailPath}-s${se}e${ep}-${qualityLabel}.${extension}`.replace(/[^a-zA-Z0-9._-]/g, "_");
     respHeaders.set("Content-Disposition", `attachment; filename="${safeName}"`);
   }
 

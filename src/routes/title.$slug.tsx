@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Check, ChevronDown, ChevronLeft, Settings2, ChevronRight, Circle, CircleCheck, Crown, Download, FolderDown, ListPlus, Play, Pause, Share2, Star, X, Maximize, Minimize, RotateCcw, RotateCw, Languages, Gauge, Volume2, Sun, Lock, Unlock, PictureInPicture2, RectangleHorizontal } from "lucide-react";
 import { downloads, history, myList } from "@/lib/library";
-import { get, RateLimitError, watchUrl, type Section } from "@/lib/api";
+import { downloadUrl, get, RateLimitError, watchUrl, type Section } from "@/lib/api";
 import { savedProgress, saveProgress, stablePlaybackTitle } from "@/lib/playback";
 import { Poster } from "@/components/Poster";
 import { BottomNav } from "@/components/BottomNav";
@@ -43,6 +43,7 @@ function TitlePage() {
   const [se, setSe] = useState(1);
   const [ep, setEp] = useState(1);
   const [res, setRes] = useState(0);
+  const [downloadRes, setDownloadRes] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(false);
@@ -172,14 +173,26 @@ function TitlePage() {
   const PRIO = ["original", "hindi", "tamil", "telugu", "bengali", "malayalam", "kannada", "english"];
   const rank = (n: string) => { const i = PRIO.findIndex((p) => n.toLowerCase().startsWith(p)); return (i < 0 ? 99 : i) + (n.includes("sub") ? 0.5 : 0); };
   const langs = [...(m.dubs ?? [])].sort((x, y) => rank(x.lanName) - rank(y.lanName));
+  const openDownloadSheet = () => {
+    setDownloadRes(res);
+    setSheet(true);
+  };
   const startDownload = () => {
     const list = isSeries ? (picked.length ? picked : [browseSe === se ? ep : 1]) : [0];
-    list.forEach((e, k) => {
+    const triggerDownload = (episode: number) => {
       const a = document.createElement("a");
-      a.href = watchUrl(id, slug, isSeries ? browseSe : 0, isSeries ? e : 0, res).replace("/watch/", "/download/");
-      setTimeout(() => a.click(), k * 800);
+      a.href = downloadUrl(id, slug, isSeries ? browseSe : 0, isSeries ? episode : 0, downloadRes);
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    };
+    list.forEach((e, k) => {
+      if (k === 0) triggerDownload(e);
+      else window.setTimeout(() => triggerDownload(e), k * 800);
     });
-    downloads.add({ ...item, note: isSeries ? `S${browseSe} · ${list.length} episode${list.length > 1 ? "s" : ""}` : res ? `${res}p` : "Best" });
+    const qualityNote = downloadRes ? `Requested ${downloadRes}p` : "Best available";
+    downloads.add({ ...item, note: isSeries ? `S${browseSe} · ${list.length} episode${list.length > 1 ? "s" : ""} · ${qualityNote}` : qualityNote });
     setSheet(false);
   };
   const play = (s?: number, e?: number) => {
@@ -477,7 +490,7 @@ function TitlePage() {
             {inList ? <Check className="h-4 w-4 text-primary" /> : <ListPlus className="h-4 w-4" />}{inList ? "In my list" : "Add to list"}
           </button>
           <button onClick={share} className="btn-ghost"><Share2 className="h-4 w-4" />Share</button>
-          <button onClick={() => setSheet(true)} className="btn-ghost"><Download className="h-4 w-4" />Download</button>
+          <button onClick={openDownloadSheet} className="btn-ghost"><Download className="h-4 w-4" />Download</button>
           <Link to="/downloads" className="btn-ghost"><FolderDown className="h-4 w-4" />Downloads</Link>
         </div>
 
@@ -546,11 +559,12 @@ function TitlePage() {
             <p className="font-extrabold">Resources <span className="text-sm font-normal text-muted-foreground">Choose quality</span></p>
             <div className="mt-3 grid grid-cols-4 gap-2">
               {[0, ...RES.filter(Boolean).reverse()].map((r) => (
-                <button key={r} onClick={() => setRes(r)} className={r === res ? "ep ep-on gap-1" : "ep gap-1"}>
+                <button key={r} onClick={() => setDownloadRes(r)} className={r === downloadRes ? "ep ep-on gap-1" : "ep gap-1"}>
                   <span className="flex items-center gap-1">{(r === 0 || r >= 720) && <Crown className="h-3.5 w-3.5 text-premium" />}{r ? `${r}P` : "Best"}</span>
                 </button>
               ))}
             </div>
+            <p className="mt-2 text-xs text-muted-foreground">Exact quality is used when available; otherwise the closest available source is selected. The file name shows the actual quality.</p>
           </div>
           <div className="mt-2 flex-1 overflow-y-auto px-4">
             {isSeries ? (
@@ -564,7 +578,7 @@ function TitlePage() {
                 );
               })
             ) : (
-              <p className="py-6 text-sm text-muted-foreground">Movie · {res ? `${res}p` : "Best"}</p>
+              <p className="py-6 text-sm text-muted-foreground">Movie · {downloadRes ? `Requested ${downloadRes}p` : "Best available"}</p>
             )}
           </div>
           <div className="flex items-center gap-3 border-t px-4 py-3">
@@ -623,7 +637,7 @@ function TitlePage() {
         </div>
       )}
 
-      <button onClick={() => setSheet(true)} className="title-download-cta btn-primary">
+      <button onClick={openDownloadSheet} className="title-download-cta btn-primary">
         <Download className="h-5 w-5" /> Download
       </button>
       <BottomNav />
